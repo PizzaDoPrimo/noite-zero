@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Noite Zero</title>
-<meta name="claude:search" content="Jogo de sobrevivência apocalíptica por escolhas, em português, passado no Brasil. O jogador lê a história em legendas, decide o que fazer, controla comida, água e mantimentos, junta companheiros, armas, veículos e casas, e segue um sinal de rádio rumo ao Norte. Visual de quadrinho pintado, escuro e dramático, melhor com a tela deitada. Também: aventura narrativa, RPG de decisões, jogo de zumbi.">
+<meta name="claude:search" content="Jogo de sobrevivência apocalíptica por escolhas, em português, passado no Brasil. O jogador lê a história em legendas, decide o que fazer, cria seu personagem, escolhe roupas, cumpre missões, luta por turnos, conversa com companheiros, controla comida, água, armas, veículos e casas, e segue um sinal de rádio rumo ao Norte. Visual de quadrinho pintado, escuro e dramático, melhor com a tela deitada. Também: aventura narrativa, RPG de decisões, jogo de zumbi.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Noite Zero">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Condensed:wght@600;800&display=swap">
 <style>
 /* Noite fixa: preto-petróleo de fundo, osso no texto, ferrugem = perigo, amarelo = quem fala */
@@ -85,14 +87,72 @@ button#dia{background:none;border:0;padding:0 4px;min-height:34px}
  #gira{display:block;text-align:center;color:var(--fala);font-size:14px;margin:0 0 6px}
 }
 @media(min-width:1000px) and (orientation:landscape){#fala{font-size:26px;max-width:900px;min-height:74px}#tit{font-size:38px}#hud{padding:14px 22px}#dia{font-size:26px}.bar{height:13px}.inv span{font-size:18px}.inv .ic,.bars .ic{width:25px;height:25px}#baixo{padding:0 8% 26px}#ops button{min-height:58px;font-size:19px}#ops.casa button{font-size:16px;min-height:78px}#ops.casa button .ic{width:34px;height:34px}#app.lista #baixo{top:70px}}
+/* ---- vida na tela ---- */
+#palco.lenta{transition:transform 16s linear}
+.an{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.re{animation:resp 4.2s ease-in-out infinite}
+.oc{animation:oco 3.4s ease-in-out infinite}
+.ca{animation:resp 2.6s ease-in-out infinite}
+.en.re{animation:entra .8s ease-out,resp 4.2s ease-in-out infinite}
+.en.oc{animation:arrasta 1.5s ease-out,oco 3.4s ease-in-out infinite}
+.mo{position:absolute;left:0;top:0;animation:motor .22s linear infinite alternate}
+@keyframes resp{50%{transform:scale(1.004,1.011)}}
+@keyframes oco{0%,100%{transform:rotate(-1.4deg) skewX(.6deg)}50%{transform:rotate(1.6deg) skewX(-1.2deg)}}
+@keyframes entra{from{transform:translateX(-260px);opacity:0}}
+@keyframes arrasta{0%{transform:translateX(-420px) rotate(-5deg);opacity:0}40%{transform:translateX(-220px) rotate(4deg);opacity:1}70%{transform:translateX(-70px) rotate(-3deg)}}
+@keyframes motor{from{transform:translateY(0)}to{transform:translateY(-1.3px)}}
+.cb{position:absolute;left:0;top:0;transform-origin:4px -640px;animation:cab 6.4s ease-in-out infinite}
+@keyframes cab{0%,100%{transform:rotate(-.9deg)}45%{transform:rotate(1.3deg) translateY(1.5px)}70%{transform:rotate(.2deg)}}
+#palco .bf,#palco .bb{visibility:hidden}
+.fl .bf,.pi .bb{visibility:visible!important}.fl .bn,.pi .bn{visibility:hidden}
+.an.bate{animation:bate .48s ease-out!important}.an.atira{animation:atira .3s ease-out!important}.an.esq{animation:esq .52s ease-in-out!important}.an.leva{animation:leva .32s linear!important}.an.morde{animation:morde .52s ease-in!important}.an.cai{animation:cai .75s ease-in forwards!important}
+@keyframes bate{0%{transform:none}22%{transform:translateX(-50px) rotate(-5deg)}48%{transform:translateX(230px) rotate(9deg)}100%{transform:none}}
+@keyframes atira{25%{transform:translateX(-46px) rotate(-4deg)}}
+@keyframes esq{45%{transform:translateX(-150px) rotate(-11deg) scaleY(.95)}}
+@keyframes leva{25%{transform:translateX(-60px) rotate(-7deg)}50%{transform:translateX(20px)}75%{transform:translateX(-26px)}}
+@keyframes morde{30%{transform:translateX(-50px) rotate(-4deg)}62%{transform:translateX(250px) rotate(10deg)}}
+@keyframes cai{to{transform:translate(-90px,20px) rotate(-84deg);opacity:0}}
+#cena.treme{animation:treme .34s linear}
+@keyframes treme{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(4px,4px)}}
+#clima,#corte,#clarao{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#clarao{opacity:0}#corte{opacity:0}#corte.on{opacity:.95;animation:corte .26s ease-out}
+@keyframes corte{from{transform:scale(.3) translate(40%,-30%)}}
+.luz{position:absolute;background:radial-gradient(closest-side,rgba(255,206,120,.3),rgba(255,206,120,0));animation:lamp 5.5s linear infinite}
+.luz.fraca{opacity:.6}.luz.fogo{background:radial-gradient(closest-side,rgba(255,140,50,.5),rgba(255,120,40,0));animation:fogo .9s ease-in-out infinite alternate}.luz.verde{background:radial-gradient(closest-side,rgba(150,255,140,.26),rgba(150,255,140,0));animation:fogo 2.6s ease-in-out infinite alternate}
+@keyframes lamp{0%,46%,50%,78%,82%,100%{opacity:1}48%{opacity:.35}80%{opacity:.6}}
+@keyframes fogo{from{opacity:.6;transform:scale(.95)}to{opacity:1;transform:scale(1.05)}}
+.jch{position:absolute;overflow:hidden;background:repeating-linear-gradient(100deg,rgba(200,225,225,.2) 0 1px,transparent 1px 11px);background-size:100% 60px;animation:jch .5s linear infinite}
+@keyframes jch{to{background-position:-10px 60px}}
+.ol{position:absolute;width:6px;height:6px;border-radius:3px;background:#f0743c;animation:pisca 1.6s ease-in-out infinite alternate}
+.fg{position:absolute;width:26px;height:44px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 75%,#fff0b0,#ff9a3c 45%,#c23f1a 80%);transform-origin:50% 100%;animation:fogo .5s ease-in-out infinite alternate}
+.num{position:absolute;font:800 34px/1 "Saira Condensed","Arial Narrow",Arial,sans-serif;text-shadow:0 2px 5px #000;transform:translateX(-50%);animation:num .9s ease-out forwards;pointer-events:none}
+@keyframes num{from{margin-top:0;opacity:1}to{margin-top:-62px;opacity:0}}
+#cartao{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050a0a;opacity:0;pointer-events:none;transition:opacity .3s}
+#cartao.on{opacity:1}#cartao b{font:800 58px/1 "Saira Condensed","Arial Narrow",Arial,sans-serif}#cartao span{margin-top:10px;font-size:20px;color:var(--fala)}
+.chips span{animation:chip .45s ease-out both}@keyframes chip{from{opacity:0;transform:translateY(12px) scale(.8)}}
+.chips .conf{background:#2a5566}.chips .magoa{background:#6a4a1c}
+#tempo{height:0}#tempo.on{height:5px;margin:6px 0 2px;background:rgba(10,18,17,.8);overflow:hidden}#tempo i{display:block;height:100%;background:var(--red);transform-origin:0 50%;animation:tempo linear forwards}
+@keyframes tempo{to{transform:scaleX(0)}}
+#alvo{display:none}#alvo.on{display:flex;align-items:center;justify-content:center;margin:0 auto 7px;max-width:380px;font-weight:600;font-size:15px;text-shadow:0 1px 3px #000}#alvo .bar{margin-left:9px;height:11px}#alvo .bar i{background:#8fae3c;transition:width .35s}
+#ops button.av{border-color:var(--fala);box-shadow:inset 0 0 0 1px var(--fala)}
+#ops button.forte{background:#6b2a16;border-color:#d8764f}
+.rt{width:44px;height:48px;overflow:hidden;margin-right:10px;border:1px solid var(--line);background:#23332f;flex:none!important}.rt img{width:44px;height:48px;object-fit:cover;object-position:50% 92%;display:block}
+.mis{flex:1 1 calc(50% - 8px);margin:4px;padding:9px 12px;border:1px solid var(--line);border-radius:3px;background:var(--bt)}.mis.pr{border-color:#9a7a2e}.mis b{display:block;font-size:16px}.mis span{display:block;font-size:14px;color:var(--sub);line-height:1.3}.mis .bar{margin:7px 0 1px;height:7px}.mis .bar i{background:var(--fala)}
+#app .mis button span{color:inherit;font-size:16px}#app .mis button.go{margin:8px 0 0!important;min-height:44px!important;width:100%;flex:none!important}
+#app.titulo #tit{font-size:76px;letter-spacing:-1px;text-align:center;margin-bottom:0}#app.titulo #ops{max-width:640px;margin:8px auto 0}#app.titulo #sombra{background:linear-gradient(rgba(5,10,10,.35),rgba(5,10,10,.1) 30%,rgba(5,10,10,.93) 82%)}
+#app.titulo #fala{min-height:30px}#ops button.go small{color:#4a5a50}#app.titulo #ops button{justify-content:center;text-align:center}
+#app.criar #baixo{left:auto;width:46%;top:0;padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(5,10,10,0),rgba(5,10,10,.86) 22%)}#app.criar #ops button{flex:1 1 100%!important}#app.criar #ops button.meio{flex:1 1 calc(50% - 8px)!important}#app.criar #ops button.cla{background:var(--ink);color:#12201d}#app.criar #ops button.cla small{color:#4a5a50}#app.criar #tit{margin-top:auto}#app.criar #ops{margin-bottom:auto}#app.criar #fala{text-align:left;margin:0;min-height:44px;font-size:17px}#app.criar #leg{background:none;padding:0}#app.criar #palco{margin-left:-20%}
+@media(orientation:portrait){#app.criar #baixo{left:0;width:auto;top:calc(44% + 84px);display:block;background:none}#app.criar #palco{margin-left:0}#app.titulo #tit{font-size:60px}#cartao b{font-size:48px}.mis{flex-basis:100%}}
+@media(orientation:landscape) and (max-height:480px){#app.criar #ops button{min-height:42px;margin:3px 4px;padding:5px 11px}#app.criar #tit{font-size:24px;margin-bottom:2px}#app.criar button.meio small{display:none}#app.criar #baixo{padding:8px 14px;width:48%}#app.criar #fala{font-size:16px;line-height:1.25;min-height:40px}#app.titulo #tit{font-size:62px}#app.titulo #ops button{min-height:44px}#ops.tres button{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <div id="cena"><div id="palco"></div><div id="sombra"></div><div id="preto" class="on"></div></div>
+ <div id="cena"><div id="palco"></div><canvas id="clima" aria-hidden="true"></canvas><svg id="corte" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M52 6 Q74 22 82 52 Q68 28 52 6Z" fill="#fff"/></svg><div id="sombra"></div><div id="clarao"></div><div id="preto" class="on"></div></div>
  <div id="hud"><span id="dia">Noite Zero</span></div>
- <div id="baixo"><div id="gira">Deite o celular para ver a cena inteira</div><h2 id="tit"></h2><div id="chips"></div><div id="fala"><span id="quem"></span><span id="leg">Carregando o jogo</span></div><div id="ops"></div></div>
+ <div id="baixo"><div id="gira">Deite o celular para ver a cena inteira</div><h2 id="tit"></h2><div id="alvo"></div><div id="chips"></div><div id="fala"><span id="quem"></span><span id="leg">Carregando o jogo</span></div><div id="tempo"></div><div id="ops"></div></div>
+ <div id="cartao" aria-hidden="true"></div>
  <div id="ler" class="sl" aria-live="polite"></div>
 </div>
 <script>
@@ -102,22 +162,35 @@ var CARROS=['A pé','Bicicleta','Moto','Caminhonete','Carro-forte'];
 var CASAS=['Quitinete','Casa com muro','Chácara','Fazenda fortificada'];
 var NOMES={hp:'Vida',fome:'Comida no corpo',sede:'Água no corpo',food:'Latas',fresh:'Comida fresca',water:'Garrafas',med:'Remédio',ammo:'Munição',fuel:'Gasolina',scrap:'Sucata',ppl:'Companheiros',noise:'Barulho',def:'Barricada',sig:'Pista do rádio'};
 var S;
-function novo(){return {v:1,day:20,hp:100,fome:70,sede:65,food:3,fresh:0,water:2,med:1,ammo:0,fuel:0,scrap:2,ppl:0,noise:0,def:0,sig:0,grupo:[],foi:{},arma:0,carro:0,casa:0,en:2,dog:0,dossie:0,rec:[],vistos:{},nextSig:25,fc:0,ctx:null,view:{t:'intro'}}}
-var GENTE={tiao:'Tião',neide:'Dona Neide e Juninho',irma:'Sua irmã',bia:'Bia',velho:'Seu Raimundo'};
+function novo(){return {v:1,day:20,hp:100,fome:70,sede:65,food:3,fresh:0,water:2,med:1,ammo:0,fuel:0,scrap:2,ppl:0,noise:0,def:0,sig:0,dif:1,per:0,roupa:0,ac:0,roupas:[0,1],acs:[0,1],conf:{},conv:{},papo:{},mis:{},up:{},trei:0,kills:0,lugs:{},cap:0,chuva:0,grupo:[],foi:{},arma:0,carro:0,casa:0,en:2,dog:0,dossie:0,rec:[],vistos:{},nextSig:25,fc:0,ctx:null,view:{t:'intro'}}}
+var GENTE={tiao:'Tião',neide:'Dona Neide e Juninho',irma:'Sua irmã',bia:'Bia',velho:'Seu Raimundo',clara:'Clara'};
 function tem(k){return S.grupo.indexOf(k)>=0}
 function ultimo(){return GENTE[S.grupo[S.grupo.length-1]]||'Alguém'}
 /* partidas antigas não guardavam quem entrou no grupo */
-function conserta(){if(!S.grupo){S.grupo=[];S.foi={};var v=S.vistos||{};[['crianca','tiao'],['irma','irma'],['porta','neide']].forEach(function(a){if(v[a[0]]&&S.grupo.length<S.ppl){S.grupo.push(a[1]);S.foi[a[1]]=1}})}S.ppl=S.grupo.length}
+function conserta(){var nv=novo(),kk;if(S.roupa===undefined&&S.view.t!='intro'){S.roupa=[0,1,2,3][S.casa]||0;S.roupas=[0,1];if(S.roupas.indexOf(S.roupa)<0)S.roupas.push(S.roupa);S.ac=S.casa==2?2:S.casa==3?1:0;S.acs=[0,1];if(S.ac==2)S.acs.push(2);S.cap=1+(S.ppl?1:0)}for(kk in nv)if(S[kk]===undefined&&kk!='grupo'&&kk!='foi')S[kk]=nv[kk];if(!S.grupo){S.grupo=[];S.foi={};var v=S.vistos||{};[['crianca','tiao'],['irma','irma'],['porta','neide']].forEach(function(a){if(v[a[0]]&&S.grupo.length<S.ppl){S.grupo.push(a[1]);S.foi[a[1]]=1}})}S.ppl=S.grupo.length}
+var NOMEC={tiao:'Tião',neide:'Dona Neide',irma:'Sua irmã',bia:'Bia',velho:'Raimundo',clara:'Clara'};
+var PERS=[{n:'Caio',p:'Entregador',d:'Conhece cada rua de Goiânia. Corre menos risco ao explorar.'},{n:'Jonas',p:'Enfermeiro',d:'Sabe cuidar de ferida. Cada remédio cura muito mais.',ini:{med:1}},{n:'Luana',p:'Mecânica',f:1,d:'Conserta qualquer coisa. Gasta menos sucata na oficina.',ini:{scrap:3}},{n:'Marina',p:'Bombeira',f:1,d:'Forte e treinada. Bate melhor e aguenta mais no combate.'}];
+var ROUPAS=[{n:'Moletom',d:'A roupa que você vestia na Noite Zero.',a:0},{n:'Jaqueta jeans',d:'Comum e resistente. Dano −2.',a:2},{n:'Camisa xadrez',d:'Leve no calor. Você gasta menos água.',a:1,q:'Dizem que o pessoal da roça usa.'},{n:'Colete tático',d:'Pesado e seguro. Dano −7.',a:7,q:'Coisa de polícia ou de soldado.'},{n:'Jaqueta de couro',d:'Dente de Oco não passa fácil. Dano −4.',a:4,q:'Quem anda de moto costuma ter.'},{n:'Capa de chuva',d:'Abafa o passo. Menos risco ao explorar.',a:1,q:'Procure quando o tempo fechar.'}];
+var ACS=['Sem nada na cabeça','Boné','Chapéu de palha','Lenço no rosto'];
+function armadura(){return ROUPAS[S.roupa].a+(S.per==3?3:0)}
+function fem(){return PERS[S.per].f}
+function genero(x){return x.replace(/@/g,fem()?'a':'o')}
 function P(p){return Math.random()<p}
 function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
 function poder(){var a=S.arma;if(a>2&&S.ammo<1)a=2;return a}
-function luta(d){return P(clamp(.38+poder()*.13+S.ppl*.05-(d||0),.08,.95))}
-function tiro(fx){if(S.arma>2&&S.ammo>0){fx.ammo=(fx.ammo||0)-1;fx.noise=(fx.noise||0)+2}return fx}
+function luta(d){return P(clamp(.38+(S.per==3?.1:0)+S.trei*.04+poder()*.13+S.ppl*.05-(d||0),.08,.95))}
+function tiro(fx){if(S.arma>2&&S.ammo>0){fx.ammo=(fx.ammo||0)-1;fx.noise=(fx.noise||0)+(S.up.silen?1:2)}return fx}
 function golpe(){return S.arma>2&&S.ammo>0?'Você atira':['Você luta no braço','Você usa a faca','Você usa o facão'][poder()]}
 /* aplica efeitos e devolve as etiquetas */
 function aplica(fx){var c=[],k,v,o;for(k in fx){v=fx[k];
- if(k=='quem')continue;
+ if(k=='quem'||k=='nat')continue;
+ if(k=='roupa'){if(S.roupas.indexOf(v)<0){S.roupas.push(v);c.push(['Roupa nova: '+ROUPAS[v].n,1])}else{S.scrap+=3;c.push(['Sucata +3',1])}continue}
+ if(k=='ac'){if(S.acs.indexOf(v)<0){S.acs.push(v);c.push(['Acessório novo: '+ACS[v],1])}else{S.scrap+=2;c.push(['Sucata +2',1])}continue}
+ if(k=='up'){S.up[v]=1;continue}
+ if(k=='feita'){S.mis[v]='feita';c.push(['Missão concluída',1]);continue}
+ if(k=='conf'){for(var z in v){if(!tem(z)&&z!=fx.quem)continue;S.conf[z]=clamp((S.conf[z]||0)+v[z],0,5);c.push([NOMEC[z]+(v[z]>0?(z=='neide'?' confia mais em você':' confia mais em você'):' não vai esquecer isso'),v[z]>0?2:3])}continue}
+ if(k=='hp'&&v<0&&!fx.nat)v=Math.min(-2,Math.round((v+armadura())*[.7,1,1.35][S.dif]));
  if(k=='ppl'){if(v>0&&fx.quem&&!tem(fx.quem)){S.grupo.push(fx.quem);S.foi[fx.quem]=1;c.push([GENTE[fx.quem]+(fx.quem=='neide'?' entraram':' entrou')+' no grupo',1])}else if(v<0&&S.grupo.length){var q=S.grupo.pop();c.push([GENTE[q]+(q=='neide'?' saíram':' saiu')+' do grupo',0])}S.ppl=S.grupo.length;continue}
  if(k=='arma'){if(v>S.arma){S.arma=v;c.push(['Nova arma: '+ARMAS[v],1])}else{S.scrap+=2;c.push(['Sucata +2',1])}continue}
  if(k=='carro'){if(v>S.carro){S.carro=v;c.push(['Novo veículo: '+CARROS[v],1])}else{S.fuel+=2;c.push(['Combustível +2',1])}continue}
@@ -130,7 +203,7 @@ function aplica(fx){var c=[],k,v,o;for(k in fx){v=fx[k];
 
 /* Eventos: s=cena, n=Ocos na cena, o=opções [texto, resultado(), exigência, dica] */
 var EV={
-barulho:{s:'casa',n:1,t:'Um barulho lá fora',x:'Goiânia, dia 20. Você está trancado na quitinete desde a Noite Zero. Alguma coisa derrubou a lata de lixo no corredor do prédio. Depois, silêncio.',o:[
+barulho:{s:'casa',n:1,t:'Um barulho lá fora',x:'Goiânia, dia 20. Você está trancad@ na quitinete desde a Noite Zero. Alguma coisa derrubou a lata de lixo no corredor do prédio. Depois, silêncio.',o:[
  ['Sair para ver',function(){return P(.7)?['Era um cachorro caramelo, magro, revirando o lixo. Ele abana o rabo sem latir, como se soubesse a regra. Você ganhou um amigo.',{dog:1,food:-1}]:['Era um Oco. Ele vira a cabeça na direção da sua respiração. Você bate a porta a tempo, mas ele te arranha o braço.',{hp:-14,noise:1}]}],
  ['Ficar em casa',function(){return['Você prende a respiração. Os passos arrastados vão embora. De manhã, encontra uma mochila largada no corredor.',{food:1,water:1}]}]]},
 sinal1:{s:'radio',t:'A voz no rádio',x:'O radinho de pilha chia e uma mulher fala: "Se você está ouvindo, não coma nada fresco. Venha para o Norte. Siga a Belém-Brasília." O sinal vai sumir logo.',o:[
@@ -143,8 +216,8 @@ sinal2:{s:'radio',t:'A frequência mudou',x:'A mulher voltou, agora com pressa: 
 sinal3:{s:'radio',t:'O nome dela',x:'"Meu nome é Helena Prado. Eu criei o fungo na Verdane. O laboratório fica no Jalapão, embaixo das dunas. Tragam combustível. E não confiem na..." O sinal corta.',o:[
  ['Marcar o Jalapão no mapa',function(){return['Agora você sabe para onde ir. Só falta um veículo a motor, 8 de combustível e 6 latas para a viagem.',{sig:1}]}],
  ['Responder pelo rádio',function(){return P(.5)?['Ela responde sussurrando: "Procure o caminhão da Verdane. Leia tudo antes de vir." O Jalapão está marcado no mapa.',{sig:1}]:['Ninguém responde, mas o apito do rádio ecoa pela rua. Você marca o Jalapão no mapa.',{sig:1,noise:3}]}]]},
-porta:{s:'porta',se:function(){return !S.foi.neide},t:'Três batidas na porta',x:'"Moço, pelo amor de Deus. Tô com meu menino aqui." A voz é baixa, de quem conhece a regra do silêncio.',o:[
- ['Abrir a porta',function(){return P(.65)?['É a Dona Neide e o neto dela. Ela foi enfermeira por trinta anos e traz uma maleta.',{ppl:1,quem:'neide',med:1,food:-1}]:['Não tem menino nenhum. Dois homens entram e levam o que conseguem carregar.',{food:-3,water:-2,hp:-10}]}],
+porta:{s:'porta',se:function(){return !S.foi.neide},t:'Três batidas na porta',x:'"Moç@, pelo amor de Deus. Tô com meu menino aqui." A voz é baixa, de quem conhece a regra do silêncio.',o:[
+ ['Abrir a porta',function(){return P(.65)?['É a Dona Neide e o neto dela. Ela foi enfermeira por trinta anos e traz uma maleta.',{ppl:1,quem:'neide',med:1,food:-1,conf:{neide:1}}]:['Não tem menino nenhum. Dois homens entram e levam o que conseguem carregar.',{food:-3,water:-2,hp:-10}]}],
  ['Dar comida pela fresta, sem abrir',function(){return['Uma mão pequena pega a lata. "Deus lhe pague." No dia seguinte, tem um saco de peças na sua porta.',{food:-1,scrap:4}]},{food:1}],
  ['Ficar em silêncio',function(){return['Os passos se afastam. Você demora muito para dormir.',{}]}]]},
 carrosom:{s:'rua',n:3,t:'O carro de som',x:'Um carro de som disparou sozinho na esquina, tocando propaganda de farmácia no volume máximo. Todos os Ocos do bairro estão indo para lá.',o:[
@@ -159,13 +232,13 @@ rojao:{s:'rua',n:2,t:'Caixa de rojão',x:'Numa casa abandonada, você acha uma c
  ['Soltar longe de casa para atrair os Ocos',function(){return P(.75)?['O céu estoura do outro lado do bairro. Os Ocos vão todos para lá e a sua rua esvazia.',{noise:-5}]:['O pavio queima rápido demais e estoura perto de você.',{hp:-15,noise:3}]}],
  ['Abrir e aproveitar a pólvora',function(){return['Com cuidado, dá para recarregar cartuchos.',{ammo:4}]}]]},
 crianca:{s:'mercado',n:1,se:function(){return !S.foi.tiao},t:'Preso no mercadinho',x:'Um rapaz está em cima da geladeira de um mercadinho, com um Oco parado embaixo. Ele te vê e faz sinal de silêncio.',o:[
- ['Enfrentar o Oco',function(){return luta(0)?[golpe()+' e o Oco cai. O rapaz se chama Tião, é mecânico e quer ir com você.',tiro({ppl:1,quem:'tiao',scrap:2})]:['O Oco é mais rápido do que parecia. O rapaz foge e você também, machucado.',tiro({hp:-24})]}],
- ['Jogar uma lata para longe',function(){return P(.8)?['A lata rola pelo corredor e o Oco vai atrás. Tião desce sem um ruído e decide ficar com você.',{food:-1,ppl:1,quem:'tiao'}]:['O Oco nem liga para a lata. Você precisa sair correndo.',{food:-1,hp:-10}]},{food:1}],
+ ['Enfrentar o Oco',function(){return luta(0)?[golpe()+' e o Oco cai. O rapaz se chama Tião, é mecânico e quer ir com você.',tiro({ppl:1,quem:'tiao',scrap:2,conf:{tiao:2}})]:['O Oco é mais rápido do que parecia. O rapaz foge e você também, machucad@.',tiro({hp:-24})]}],
+ ['Jogar uma lata para longe',function(){return P(.8)?['A lata rola pelo corredor e o Oco vai atrás. Tião desce sem um ruído e decide ficar com você.',{food:-1,ppl:1,quem:'tiao',conf:{tiao:1}}]:['O Oco nem liga para a lata. Você precisa sair correndo.',{food:-1,hp:-10}]},{food:1}],
  ['Ir embora',function(){return['Você se afasta devagar e não olha para trás.',{}]}]]},
 chuva:{s:'casa',t:'Chuva de verdade',x:'Depois de meses, cai um temporal. O barulho no telhado cobre qualquer som. Hoje os Ocos estão surdos.',o:[
  ['Colocar baldes e panelas na laje',function(){return['Água limpa, de graça, caindo do céu.',{water:5}]}],
  ['Aproveitar o barulho para buscar comida',function(){return P(.8)?['Você anda no meio da rua pela primeira vez em semanas. Ninguém te escuta.',{food:4,water:1,noise:-2}]:['A enxurrada te derruba e leva parte do que você achou.',{food:1,hp:-12}]}]]},
-bando:{s:'rua',t:'Pedágio',x:'Três pessoas armadas fecharam a sua rua com um sofá e uma geladeira. "Aqui tem pedágio, parceiro. Duas latas e uma água."',o:[
+bando:{s:'rua',t:'Pedágio',x:'Três pessoas armadas fecharam a sua rua com um sofá e uma geladeira. "Aqui tem pedágio, parceir@. Duas latas e uma água."',o:[
  ['Pagar',function(){return['"Bom fazer negócio com gente educada." Eles te deixam em paz.',{food:-2,water:-1}]},{food:2,water:1}],
  ['Mostrar a arma e encarar',function(){return P(.55+S.arma*.05)?['Você não pisca. Eles olham para a arma, olham um para o outro e largam o posto com tudo dentro.',{food:3,ammo:2}]:['Eles não acreditam no blefe. Um tiro passa de raspão.',{hp:-26,noise:3}]},{arma:3}],
  ['Dar a volta pelo córrego',function(){return P(.6)?['Fede, mas funciona. No caminho, você acha um botijão de peças.',{scrap:3}]:['O córrego está mais fundo do que parece. Você perde parte da mochila.',{water:-2,food:-1}]}]]},
@@ -189,8 +262,8 @@ febre:{s:'casa',t:'Febre',x:'Você acorda queimando. Pode ser gripe, pode ser a 
  ['Beber muita água e descansar',function(){return P(.6)?['Você sua a noite toda e acorda melhor.',{water:-1,sede:20}]:['A febre passa, mas te deixa fraco.',{water:-1,hp:-15}]},{water:1}],
  ['Ignorar e seguir o dia',function(){return P(.4)?['Passou sozinha. Você teve sorte.',{}]:['Você desmaia no meio da tarde.',{hp:-22,sede:-15}]}]]},
 irma:{s:'porta',t:'A voz conhecida',x:'Do outro lado da porta, alguém fala o seu nome com a voz da sua irmã. Ela morava em Belém, a dois mil quilômetros.',o:[
- ['Abrir',function(){return P(.35)?['É ela. Magra, viva, com uma mochila de soldado. Vocês se abraçam sem dizer nada.',{ppl:1,quem:'irma',ammo:3,food:1}]:['É um Oco. Eles estão aprendendo a imitar vozes.',{hp:-25,noise:1}]}],
- ['Perguntar uma coisa que só ela sabe',function(){return P(.35)?['Ela responde certo, chorando baixinho. Você abre a porta.',{ppl:1,quem:'irma',ammo:3,food:1}]:['A voz repete o seu nome, igualzinho, de novo e de novo. Você não abre.',{}]}],
+ ['Abrir',function(){return P(.35)?['É ela. Magra, viva, com uma mochila de soldado. Vocês se abraçam sem dizer nada.',{ppl:1,quem:'irma',ammo:3,food:1,conf:{irma:2}}]:['É um Oco. Eles estão aprendendo a imitar vozes.',{hp:-25,noise:1}]}],
+ ['Perguntar uma coisa que só ela sabe',function(){return P(.35)?['Ela responde certo, chorando baixinho. Você abre a porta.',{ppl:1,quem:'irma',ammo:3,food:1,conf:{irma:2}}]:['A voz repete o seu nome, igualzinho, de novo e de novo. Você não abre.',{}]}],
  ['Não responder',function(){return['A voz chama até amanhecer. Você nunca vai ter certeza.',{}]}]]},
 exercito:{s:'estrada',t:'Barreira abandonada',x:'O bloqueio do exército na saída para Anápolis está vazio. Barracas, caixotes, e uma sirene ligada a um fio esticado no chão.',o:[
  ['Cortar o fio e entrar',function(){return P(.55+(S.arma?.15:0))?['O fio cai mole. Lá dentro, uma espingarda e munição.',{arma:4,ammo:5}]:['A sirene grita por dez segundos. É tempo demais.',{noise:6,hp:-15,ammo:2}]}],
@@ -212,13 +285,82 @@ grupo:{s:'casa',t:'Briga no grupo',x:'Sumiu comida da despensa. Todo mundo olha 
  ['Expulsar quem você acha que foi',function(){return[ultimo()+(S.grupo[S.grupo.length-1]=='neide'?' saem':' sai')+' sem dizer nada. Você nunca descobre se estava certo.',{ppl:-1,food:1}]}],
  ['Mandar todo mundo calar a boca',function(){return['Eles calam. Mas foi você quem gritou.',{noise:4}]}]]},
 bia:{s:'posto',n:1,se:function(){return !S.foi.bia&&S.day>22},t:'A entregadora',x:'Uma moça de jaqueta laranja está presa na loja do posto. Um Oco bate no vidro, devagar, sem parar. Ela encosta um papel na janela: TENHO GASOLINA.',o:[
- ['Enfrentar o Oco',function(){return luta(0)?[golpe()+' e o Oco cai. "Bia. Eu fazia entrega. Agora entrego gasolina."',tiro({ppl:1,quem:'bia',fuel:3})]:['O Oco vira antes da hora. Ela foge pelos fundos enquanto ele te segura.',tiro({hp:-22,fuel:1})]}],
- ['Bater na bomba e correr em volta do posto',function(){return P(.65)?['O Oco vem atrás de você. Bia sai pela porta e te puxa para trás do balcão. "Você é doido. Gostei."',{ppl:1,quem:'bia',fuel:2,noise:2}]:['Funcionou até você escorregar no óleo.',{hp:-18,noise:2}]}],
+ ['Enfrentar o Oco',function(){return luta(0)?[golpe()+' e o Oco cai. "Bia. Eu fazia entrega. Agora entrego gasolina."',tiro({ppl:1,quem:'bia',fuel:3,conf:{bia:2}})]:['O Oco vira antes da hora. Ela foge pelos fundos enquanto ele te segura.',tiro({hp:-22,fuel:1})]}],
+ ['Bater na bomba e correr em volta do posto',function(){return P(.65)?['O Oco vem atrás de você. Bia sai pela porta e te puxa para trás do balcão. "Você é doid@. Gostei."',{ppl:1,quem:'bia',fuel:2,noise:2,conf:{bia:1}}]:['Funcionou até você escorregar no óleo.',{hp:-18,noise:2}]}],
  ['Deixar para lá',function(){return['Ela fica olhando pelo vidro até você dobrar a esquina.',{}]}]]},
 raimundo:{s:'porta',se:function(){return S.vistos.troca&&!S.foi.velho},t:'A roda quebrou',x:'O homem da carroça voltou, sem a carroça. "Quebrou a roda e levaram tudo. Sei plantar, sei caçar e como pouco. Tem um canto aí?"',o:[
- ['Tem, sim. Pode entrar',function(){return['"Raimundo, seu criado. Deus lhe pague." Ele pendura o chapéu e já começa a consertar a janela.',{ppl:1,quem:'velho',def:1,scrap:2}]}],
+ ['Tem, sim. Pode entrar',function(){return['"Raimundo, seu criado. Deus lhe pague." Ele pendura o chapéu e já começa a consertar a janela.',{ppl:1,quem:'velho',def:1,scrap:2,ac:2,conf:{velho:2}}]}],
  ['Dar uma lata e desejar boa sorte',function(){return['Ele aceita com a cabeça baixa e deixa um remédio na sua mão. "Leva. Já não me serve."',{food:-1,med:1}]},{food:1}],
  ['Dizer que não',function(){return['"Entendo." E entende mesmo. Ele some na rua sem fazer barulho.',{}]}]]},
+/* ---------- situações novas ---------- */
+clara:{s:'escola',uma:1,se:function(){return S.day>23&&!S.foi.clara},t:'Estamos no pátio',x:'Na lousa da escola, alguém escreveu ESTAMOS NO PÁTIO. O pátio está vazio. Mas embaixo da mesa da professora tem uma menina abraçada numa mochila. "Os outros foram com o ônibus. Eu voltei para pegar meu caderno."',o:[
+ ['Estender a mão',function(){return['Ela olha para a sua mão, olha para você e pega. "Meu nome é Clara. Eu sei andar sem fazer barulho." E sabe mesmo.',{ppl:1,quem:'clara',food:-1,conf:{clara:2}}]}],
+ ['Deixar comida e avisar que você volta',function(){return P(.5)?['Quando você volta, no fim da tarde, ela já arrumou a mochila. "Eu sabia que você vinha."',{ppl:1,quem:'clara',food:-1,conf:{clara:1}}]:['Quando você volta, tem um desenho no chão: um ônibus, e uma mão dando tchau. O ônibus veio buscar.',{food:-1,water:1}]},{food:1}]]},
+padre:{s:'igreja',uma:1,se:function(){return S.day>24},t:'Padre Anselmo',x:'A igreja está cheia de colchões e gente dormindo. O padre vem até você sem sapatos, para não fazer barulho. "Temos teto e não temos comida. Você tem comida e não tem sossego. Vamos conversar?"',o:[
+ ['Dividir três latas com eles',function(){return['"Quem dá o que sobra é bom. Quem dá o que falta é santo." Ele te entrega uma caixa de remédios que a farmácia doou antes da Noite Zero.',{food:-3,med:3,noise:-2}]},{food:3}],
+ ['Pedir para passar a noite',function(){return['Você dorme oito horas seguidas pela primeira vez em semanas. Ninguém te pergunta nada.',{hp:30,noise:-3}]}],
+ ['Perguntar o que ele viu',function(){return['"Eles param, às vezes. Todos juntos, de madrugada, virados para o Norte. Como quem escuta missa."',{}]}]]},
+soldado:{s:'estrada',uma:1,se:function(){return S.day>26},t:'O desertor',x:'Um soldado está sentado no acostamento, com a perna enfaixada e a espingarda no colo. "Pode chegar. Se eu quisesse atirar, já tinha atirado. Mandaram a gente fechar a cidade com vocês dentro. Eu disse não."',o:[
+ ['Cuidar da perna dele',function(){return['"Vargas. Se um dia te pararem numa barreira, fala o meu nome. Ou melhor: não fala." Ele tira o colete e coloca nos seus ombros.',{med:-1,roupa:3,ammo:2}]},{med:1}],
+ ['Perguntar quem deu a ordem',function(){return['"Não foi general. Foi um homem de terno branco, com uma folha no crachá. Ele tinha um rádio e um relógio. Às 3h17, ele sorriu."',{dossie:1}]}],
+ ['Pegar a espingarda dele',function(){return luta(-.05)?['Ele nem resiste. Só te olha. É um olhar que você vai carregar.',{arma:4,ammo:2,hp:-4}]:['Mesmo machucado, ele é mais rápido. A coronha acerta o seu queixo.',{hp:-24}]}]]},
+horda:{s:'rua',n:3,tempo:9,t:'A procissão',x:'O chão vibra antes de você ver. São centenas deles, ombro com ombro, descendo a avenida no mesmo passo. Você tem segundos.',o:[
+ ['Deitar embaixo do carro',function(){return P(.75)?['Os pés passam a um palmo do seu rosto durante vinte minutos. Quando acaba, a rua está limpa e um deles deixou cair uma mochila.',{food:2,water:1,noise:-3}]:['Um deles tropeça no seu pé.',{hp:-26}]}],
+ ['Correr para o portão aberto',function(){return P(.6)?['Você fecha o portão com o corpo. Era a garagem de alguém organizado.',{scrap:4,fuel:1}]:['O portão emperra. Você pula o muro com as mãos deles na sua roupa.',{hp:-20,noise:1}]}],
+ ['Ficar completamente imóvel',function(){return P(S.fc>2?.95:.5)?['Eles desviam de você como água desvia de pedra. Um para, inclina a cabeça e segue. Por que eles não te atacaram?',{}]:['Um para. Depois outro.',{hp:-30}]}]]},
+forro:{s:'radio',uma:1,se:function(){return S.sig>0},t:'Forró na madrugada',x:'No lugar da voz, o rádio toca sanfona. Baixinho, bem mal tocado, ao vivo. Depois alguém fala: "Boa noite para quem sobrou. Aqui é a Rádio Ninguém. Quem estiver vivo, bate palma sem som."',o:[
+ ['Bater palma sem som',function(){return['Você se sente ridículo por dois segundos. Depois se sente gente. O locutor passa a rua de um depósito que ele já esvaziou pela metade.',{food:4,hp:5,conf:{tiao:1,bia:1,irma:1,velho:1,clara:1,neide:1}}]}],
+ ['Tentar achar de onde vem o sinal',function(){return P(.6)?['Vem de um prédio a duas quadras. A sala está vazia e o disco está rodando. Tem um bilhete: "Volto já." A poeira em cima dele diz que não.',{scrap:4,water:2,ac:3}]:['Você não é a única pessoa procurando. E as outras não vieram pela música.',{hp:-16,noise:2}]}]]},
+espelho:{s:'casa',uma:1,se:function(){return S.day>27},t:'Debaixo da pele',x:'Fazendo curativo, você vê uma linha verde bem fina no braço, como uma raiz. Ela não dói. Quando você encosta o dedo, ela se encolhe.',o:[
+ ['Contar para alguém',function(){return S.ppl?['"Isso aí não te mudou?", perguntam. Não. "Então deixa. Tem gente que é terra ruim para semente ruim." Ninguém se afasta de você.',{conf:{tiao:1,neide:1,irma:1,velho:1,bia:1,clara:1}}]:['Não tem ninguém para contar. Você fala em voz alta mesmo assim, bem baixinho, para o Caramelo ou para a parede.',{}]}],
+ ['Esconder com a manga',function(){return['Você puxa a manga até a mão. Segredo também pesa na mochila.',S.ppl?{conf:{neide:-1}}:{}]}],
+ ['Queimar com o fogo do fogareiro',function(){return['A linha some. No dia seguinte, está lá de novo, do mesmo tamanho. Ela não quer te matar. Ela não consegue.',{hp:-14}]}]]},
+festa:{s:'casa',se:function(){return S.ppl>0&&S.food>3},t:'Parabéns sem voz',x:'Você descobre, pelo calendário riscado, que hoje é aniversário de alguém do grupo. A pessoa achou que ninguém ia perceber.',o:[
+ ['Fazer um bolo de bolacha e feijão doce',function(){var c={};S.grupo.forEach(function(k){c[k]=1});return['Fica horrível. Todo mundo come. Cantam parabéns mexendo só a boca, com lágrima no olho de tanto segurar o riso.',{food:-2,fome:12,hp:6,conf:c}]},{food:2}],
+ ['Só dar um abraço',function(){return['Um abraço comprido, sem palavra. Já é mais do que muita gente tem.',{hp:3}]}],
+ ['Fingir que não viu',function(){var c={},k=S.grupo[S.grupo.length-1];c[k]=-1;return['À noite, a folha do calendário aparece arrancada.',{conf:c}]}]]},
+troca2:{s:'rua',uma:1,se:function(){return S.day>25},t:'A feira da madrugada',x:'Às quatro da manhã, debaixo do viaduto, vinte pessoas trocam coisas no gesto, sem uma palavra. Uma mulher abre a mala para você.',o:[
+ ['Jaqueta de couro por 4 latas',function(){return['Ela confere lata por lata, bate de leve e aprova. A jaqueta ainda tem cheiro de estrada.',{food:-4,roupa:4}]},{food:4}],
+ ['Capa de chuva por 3 garrafas',function(){return['Amarela, grossa e quase sem barulho quando você anda.',{water:-3,roupa:5}]},{water:3}],
+ ['Munição por 6 de sucata',function(){return['Ela conta os cartuchos nos dedos e acrescenta um, por simpatia.',{scrap:-6,ammo:5}]},{scrap:6}],
+ ['Só olhar o movimento',function(){return['Por meia hora, parece que o mundo ainda existe.',{hp:4}]}]]},
+quieto:{s:'rua',n:1,uma:1,se:function(){return S.day>28},t:'O que olha o sol',x:'Um Oco está parado no meio da rua, de frente para o nascer do sol. Não reage a nada. Usa um crachá de professor. A mão dele treme.',o:[
+ ['Chegar perto',function(){return P(.7)?['A boca dele se mexe. Não sai som, mas você lê: "Desliga." Depois ele volta a olhar o sol. Tem gente aí dentro. Tem gente dentro de todos eles.',{dossie:1}]:['A mão para de tremer. Os olhos acendem. Você volta correndo.',{hp:-18}]}],
+ ['Acabar com o sofrimento dele',function(){return['Ele não se defende. No bolso, tem um chaveiro de escola e uma barra de cereal.',{food:1,scrap:1}]}],
+ ['Deixar em paz',function(){return['Você dá a volta por outra rua. No dia seguinte, ele não está mais lá.',{}]}]]},
+poeira:{s:'rua',t:'Tempestade de poeira',x:'O céu fica laranja e o vento levanta a terra seca das lavouras. Não dá para ver um metro à frente. Para eles, tanto faz. Eles escutam.',o:[
+ ['Andar rente à parede',function(){return P(S.ac==3?.9:.6)?['Tateando, você acha uma porta destrancada e uma cozinha intacta.',{food:2,water:2}]:['A poeira entra no peito. Você tosse, e tosse chama.',{hp:-16,noise:2}]}],
+ ['Voltar para casa e vedar as janelas',function(){return['Pano molhado em cada fresta. Quando passa, a rua inteira está da mesma cor.',{water:-1,noise:-2}]}]]},
+/* ---------- prólogo ---------- */
+pro1:{s:'casa',noite:1,t:'3h17',x:'Terça-feira. Você acorda sem saber por quê. O ventilador parou. No prédio inteiro, uma por uma, as portas estão se abrindo.',o:[
+ ['Olhar pela janela',function(){return['A rua está cheia de gente de pijama, andando descalça, na mesma direção. Ninguém fala. Um carro bate num poste e ninguém vira a cabeça.',{},'pro2']}],
+ ['Ligar para a sua irmã, em Belém',function(){S.lig=1;return['"Não abre a porta", ela sussurra. "Aqui também. Eu vou dar um jeito de chegar aí. Não abre para nin..." A linha cai.',{},'pro2']}]]},
+pro2:{s:'porta',id:'pro2',n:1,noite:1,t:'Seu Jorge, do 304',x:'O seu vizinho está parado no corredor, de costas. Trinta anos de portaria, sempre com uma piada pronta. Você chama o nome dele. A cabeça vira devagar, e o corpo não.',tempo:9,o:[
+ ['Fechar a porta com força',function(){return['A batida ecoa nos quatro andares. Do outro lado, uma mão começa a arranhar a madeira. Ela só para quando amanhece.',{noise:3},'pro3']}],
+ ['Encostar a porta sem respirar',function(){return['O trinco entra no lugar com um clique que só você escuta. Ele fica ali, a um palmo, até o sol nascer. Você aprende a primeira regra: silêncio.',{},'pro3']}]]},
+pro3:{s:'casa',t:'Dezenove dias depois',x:'A energia caiu no terceiro dia. A água, no quinto. O rádio, no décimo quinto. Você arruma a mochila com o que mais importa, porque uma hora vai ter que sair.',o:[
+ ['Comida e água',function(){return['Duas latas a mais e outra garrafa. Quem come pensa melhor.',{food:2,water:1},'comeca']}],
+ ['Ferramentas',function(){return['Uma faca de cozinha bem afiada, fita, arame e parafusos. O mundo quebrou, mas dá para consertar pedaços.',{arma:1,scrap:4},'comeca']}],
+ ['Remédios',function(){return['A farmacinha do banheiro inteira. Febre não espera.',{med:2},'comeca']}]]},
+/* ---------- missões dos companheiros ---------- */
+mb_bia:{s:'delegacia',n:1,t:'A moto da Bia',x:'No pátio da delegacia, entre dezenas de motos apreendidas, tem uma vermelha com um adesivo de girassol. Bia segura o seu braço. "É ela." Um Oco de farda está parado bem na frente.',o:[
+ ['Distrair o Oco enquanto ela dá a partida',function(){return P(.8)?['O motor pega de primeira, como se tivesse esperado. Bia ri alto pela primeira vez. "Sobe!" Na garupa, tem uma jaqueta de couro do seu tamanho.',{carro:2,fuel:2,roupa:4,noise:2,feita:'bia',conf:{bia:2}}]:['Deu certo, mas não de graça. Ela te puxa para a garupa com o Oco agarrado na sua manga.',{carro:2,fuel:2,roupa:4,hp:-18,feita:'bia',conf:{bia:2}}]}],
+ ['Empurrar a moto em silêncio, juntos',function(){return['Vinte minutos para cruzar o pátio, um passo de cada vez. Na rua, ela encosta a testa no guidão e respira. "Era da minha mãe."',{carro:2,roupa:4,fome:-10,feita:'bia',conf:{bia:2}}]}]]},
+mb_velho:{s:'represa',t:'As sementes de Raimundo',x:'Raimundo cava com as mãos perto de uma palmeira na beira da represa. "Meu pai enterrou aqui na seca de 83. Semente crioula, de antes dessa porcaria toda." A lata está lá. E a água está baixa, mostrando o telhado de uma casa afundada.',o:[
+ ['Levar todas as sementes',function(){return['"Agora é com a terra." Ele aperta a lata no peito o caminho inteiro. Em uma semana, brota feijão de verdade, sem brilho nenhum.',{up:'horta',roupa:2,food:3,feita:'velho',conf:{velho:2}}]}],
+ ['Deixar metade enterrada, para quem vier',function(){return['Ele te olha demoradamente. "Era isso que meu pai ia fazer." Vocês cobrem o buraco juntos. A metade que vai já dá para plantar muito.',{up:'horta',roupa:2,food:1,hp:10,feita:'velho',conf:{velho:3}}]}]]},
+mb_irma:{s:'igreja',t:'A carta',x:'A sua mãe casou nesta igreja. Embaixo do terceiro banco, onde vocês brincavam de esconder, a sua irmã acha um envelope. É a letra da mãe de vocês. "Se vocês acharam isto, é porque ainda se procuram."',o:[
+ ['Ler em voz baixa, lado a lado',function(){return['Ela conta que comeu da Safra Eterna e não ficou doente. Que na família dela ninguém ficava. "Isso deve servir para alguma coisa." Vocês ficam ali até as velas acabarem.',{hp:20,dossie:1,feita:'irma',conf:{irma:2}}]}],
+ ['Deixar a sua irmã ler sozinha',function(){return['Ela lê três vezes. Depois dobra o papel no menor tamanho possível e guarda na sua mão. "Você carrega. Eu já sei de cor."',{hp:12,feita:'irma',conf:{irma:3}}]}]]},
+mb_clara:{s:'escola',t:'O caderno de Clara',x:'O caderno estava no armário da sala 2. Na última página, a professora anotou para onde o ônibus ia: um sítio, a trinta quilômetros, com o telefone de rádio do motorista.',o:[
+ ['Chamar pelo rádio',function(){return['"Sítio Boa Esperança na escuta." Clara pega o microfone com as duas mãos. Do outro lado, vinte crianças gritam o nome dela. Estão todos bem. "Posso ficar mais um pouco com você?", ela pergunta.',{hp:15,food:3,feita:'clara',conf:{clara:3}}]}],
+ ['Prometer que vocês vão até lá um dia',function(){return['Ela arranca a folha e prende na parede de casa. Agora tem um lugar para onde ir quando tudo acabar.',{feita:'clara',conf:{clara:2}}]}]]},
+/* ---------- noite antes do fim ---------- */
+v3b:{s:'represa',noite:1,id:'v3b',t:'A última fogueira',x:'Falta uma noite para o Jalapão. Vocês param na beira do rio, com um fogo pequeno. Ninguém quer dormir primeiro.',o:[
+ ['Dizer o que cada um significa para você',function(){var c={};S.grupo.forEach(function(k){c[k]=1});return[S.ppl?'Você fala pouco e fala tudo. Alguém joga mais um galho no fogo para ter o que fazer com as mãos.':'Não tem ninguém para ouvir, então você fala para o rio. Ele leva.',{hp:15,conf:c},'v4']}],
+ ['Repassar o plano mais uma vez',function(){return['Entrada, saída, sinal com a mão. Repetir acalma.',{hp:10},'v4']}],
+ ['Perguntar se alguém quer desistir',function(){return[S.ppl?'Silêncio. Depois, uma risada baixa. "Agora que eu gastei a sola?" Ninguém sai do lugar.':'A resposta é sua, e é não.',{hp:12},'v4']}]]},
+
 /* viagem final */
 v1:{s:'estrada',n:2,t:'Belém-Brasília',x:'Você deixa Goiânia para trás. Perto de Porangatu, um engavetamento de carretas fecha a BR-153, e há Ocos entre os caminhões.',o:[
  ['Acelerar pelo acostamento',function(){return P(.5+S.carro*.1)?['O veículo raspa numa carreta e passa.',{fuel:-1},'v2']:['Um pneu estoura e você perde horas consertando no escuro.',{hp:-22,fuel:-2},'v2']}],
@@ -227,9 +369,9 @@ v2:{s:'estrada',t:'Gurupi, meia-noite',x:'Uma cidade inteira acesa. Tem luz nos 
  ['Parar e pedir abrigo',function(){return S.dog?['O Caramelo rosna. Você olha de novo: ninguém pisca, e a música é uma só nota. Você dá ré bem devagar.',{},'v3']:['Quando você desce, a música para. Todos viram a cabeça ao mesmo tempo.',{hp:-25,food:-1},'v3']}],
  ['Passar direto, com o farol apagado',function(){return['Pelo retrovisor, você vê todos pararem de dançar e acompanharem o seu carro com a cabeça.',{},'v3']}]]},
 v3:{s:'ponte',n:2,t:'A ponte de Palmas',x:'Sobre o lago, a ponte está cheia deles, parados, como se esperassem uma ordem. Do outro lado começa a estrada para o Jalapão.',o:[
- ['Buzinar e atrair todos para uma ponta',function(){return P(.65)?['Eles vêm como uma onda. No último segundo, você acelera pelo vão que abriram.',{fuel:-1},'v4']:['Vieram mais do que cabia na ponte. Você passa, mas não inteiro.',{hp:-30},'v4']}],
- ['Abrir caminho lutando',function(){return luta(.05)?[golpe()+', um por um, até o fim da ponte.',tiro({hp:-6}),'v4']:['Você chega ao outro lado se arrastando.',tiro({hp:-32}),'v4']}],
- ['Procurar uma canoa e atravessar por baixo',function(){return['Com o veículo escondido, você rema em silêncio e segue numa moto velha do outro lado.',{fome:-20,sede:-15,food:-1},'v4']}]]},
+ ['Buzinar e atrair todos para uma ponta',function(){return P(.65)?['Eles vêm como uma onda. No último segundo, você acelera pelo vão que abriram.',{fuel:-1},'v3b']:['Vieram mais do que cabia na ponte. Você passa, mas não inteir@.',{hp:-30},'v3b']}],
+ ['Abrir caminho lutando',function(){return luta(.05)?[golpe()+', um por um, até o fim da ponte.',tiro({hp:-6}),'v3b']:['Você chega ao outro lado se arrastando.',tiro({hp:-32}),'v3b']}],
+ ['Procurar uma canoa e atravessar por baixo',function(){return['Com o veículo escondido, você rema em silêncio e segue numa moto velha do outro lado.',{fome:-20,sede:-15,food:-1},'v3b']}]]},
 v4:{s:'lab',t:'Embaixo das dunas',x:'O laboratório existe. Helena Prado abre a porta, com os olhos fundos. "Você comeu da Safra Eterna e não virou. O seu sangue desliga o fungo. Mas a Verdane vem buscar o transmissor hoje." Atrás dela, a antena pisca.',o:[
  ['Mostrar a pasta "Fase 2" e exigir a verdade',function(){return['',{},'fim:cura']},{dossie:1},'Precisa do documento da Verdane'],
  ['Doar o sangue e confiar nela',function(){return['',{},'fim:segunda']}],
@@ -247,7 +389,11 @@ mercado:{n:'Mercado',d:'Perigo médio. Latas e água',r:.27,s:'mercado',f:functi
 farmacia:{n:'Farmácia',d:'Perigo médio. Remédio',r:.25,s:'farmacia',f:function(){return {med:R(1,3),water:R(1,2)}}},
 posto:{n:'Posto de gasolina',d:'Perigo médio. Combustível',r:.27,s:'posto',f:function(){return {fuel:R(2,4),water:R(0,2),food:R(0,1)}}},
 ferro:{n:'Ferro-velho',d:'Perigo baixo. Sucata e bicicleta',r:.17,s:'ferro',f:function(){var f={scrap:R(4,7)};if(S.carro<1&&P(.6))f.carro=1;return f}},
-delegacia:{n:'Delegacia',d:'Perigo alto. Armas e munição',r:.45,s:'delegacia',f:function(){var f={ammo:R(2,5)};if(S.arma<3&&P(.6))f.arma=3;else if(S.arma<4&&P(.35))f.arma=4;return f}}
+escola:{n:'Escola',d:'Perigo baixo. Lanche, sucata e roupa',r:.17,s:'escola',se:function(){return S.day>21},f:function(){var f={food:R(0,2),scrap:R(1,3),water:R(0,1)};if(P(.3)){if(S.roupas.indexOf(5)<0)f.roupa=5}return f}},
+represa:{n:'Represa',d:'Água e peixe. Só com bicicleta ou veículo',r:.12,s:'represa',se:function(){return S.carro>0},f:function(){return {water:R(3,5),fresh:R(1,2)}}},
+igreja:{n:'Igreja',d:'Perigo baixo. Doações e silêncio',r:.14,s:'igreja',se:function(){return S.day>22},f:function(){return {food:R(1,2),med:R(0,1),noise:-1}}},
+hospital:{n:'Hospital',d:'Perigo alto. Muito remédio',r:.4,s:'hospital',se:function(){return S.day>23},f:function(){return {med:R(2,4),water:R(1,2)}}},
+delegacia:{n:'Delegacia',d:'Perigo alto. Armas e munição',r:.45,s:'delegacia',f:function(){var f={ammo:R(2,5)};if(S.arma<3&&P(.6))f.arma=3;else if(S.arma<4&&P(.35))f.arma=4;if(S.roupas.indexOf(3)<0&&P(.3))f.roupa=3;return f}}
 };
 var OBRAS=[
 {id:'faca',n:'Fazer uma faca',c:{scrap:2},se:function(){return S.arma<1},fx:{arma:1}},
@@ -255,67 +401,150 @@ var OBRAS=[
 {id:'barr',n:'Reforçar a barricada',c:{scrap:3},se:function(){return S.def<5},fx:{def:2}},
 {id:'pic',n:'Consertar uma caminhonete',c:{scrap:12},se:function(){return S.carro<3},fx:{carro:3}},
 {id:'forte',n:'Montar um carro-forte',c:{scrap:22},se:function(){return S.carro==3},fx:{carro:4}},
+{id:'cura',n:'Fazer um curativo',c:{scrap:4},se:function(){return S.med<4},fx:{med:1},x:'Pano fervido, linha de costura e fita. Já salvou gente com menos.'},
+{id:'trei',n:'Treinar golpes',d:'Você acerta mais no combate',trei:1,c:{scrap:0},se:function(){return S.trei<3},fx:{fome:-6},x:'Você repete o mesmo movimento cem vezes, em silêncio, até o corpo aprender.'},
+{id:'fogao',n:'Montar um fogareiro',d:'Comida fresca cozida não faz mal',c:{scrap:5},se:function(){return !S.up.fogao},fx:{up:'fogao'},x:'O fungo morre no fogo. A partir de hoje, dá para comer o que cresce lá fora.'},
+{id:'filtro',n:'Montar um filtro de barro',d:'+1 garrafa por dia',c:{scrap:7},se:function(){return !S.up.filtro},fx:{up:'filtro'},x:'Areia, carvão e paciência. A primeira gota demora, mas cai limpa.'},
+{id:'horta',n:'Plantar uma horta',d:'+1 comida fresca por dia',c:{scrap:8,casa:1},se:function(){return !S.up.horta},fx:{up:'horta'},x:'Quatro caixas de feira, terra velha e umas mudas. Tomara que cresçam do jeito certo.'},
+{id:'alarme',n:'Armar latas na entrada',d:'Você acorda antes do ataque',c:{scrap:5},se:function(){return !S.up.alarme},fx:{up:'alarme'},x:'Uma linha de pesca e oito latas vazias. Se alguém entrar, você vai saber primeiro.'},
+{id:'silen',n:'Fazer um silenciador',d:'Tiro faz bem menos barulho',c:{scrap:9,arma:3},se:function(){return !S.up.silen},fx:{up:'silen'},x:'Um filtro de óleo rosqueado no cano. Feio, mas funciona.'},
 {id:'c1',n:'Mudar para uma casa com muro',d:'Mais segura à noite',c:{scrap:8},se:function(){return S.casa==0},fx:{casa:1}},
 {id:'c2',n:'Mudar para uma chácara',d:'Tem poço e mandioca: +1 água e +1 lata por dia',c:{scrap:14,carro:1},se:function(){return S.casa==1},fx:{casa:2}},
 {id:'c3',n:'Fundar uma fazenda fortificada',d:'+2 água e +2 latas por dia',c:{scrap:24,ppl:2},se:function(){return S.casa==2},fx:{casa:3}}
 ];
 var VIAGEM={sig:3,carro:2,fuel:8,food:6};
 function pode(q){for(var k in q)if(S[k]<q[k])return false;return true}
-function nomeReq(k,v){return k=='arma'?ARMAS[v].toLowerCase():k=='carro'?(v==2?'veículo a motor':CARROS[v].toLowerCase()):k=='dossie'?'documento da Verdane':v+' de '+NOMES[k].toLowerCase()}
+function nomeReq(k,v){return k=='casa'?CASAS[v].toLowerCase():k=='arma'?ARMAS[v].toLowerCase():k=='carro'?(v==2?'veículo a motor':CARROS[v].toLowerCase()):k=='dossie'?'documento da Verdane':v+' de '+NOMES[k].toLowerCase()}
+function custo(o){return S.per==2?Math.ceil(o.c.scrap*.75):o.c.scrap}
+function reqObra(o){var q={},k;for(k in o.c)q[k]=o.c[k];q.scrap=custo(o);return q}
+function podeObra(o){return pode(reqObra(o))}
 function falta(q){var a=[];for(var k in q)if(S[k]<q[k])a.push(nomeReq(k,q[k]));return a.join(', ')}
 
 function mostra(t,x,fx,prox,cena){var c=aplica(fx||{});if(S.hp<=0)prox='morte';S.view={t:'res',h:t,x:x,c:c,prox:prox||'base',cena:cena||{s:'casa'}}}
 function escolhe(i){var e=EV[S.view.id],o=e.o[i];if(o[2]&&!pode(o[2]))return;var r=o[1](),p=r[2]||'base';
  if(p.indexOf('fim:')==0){S.view={t:'fim',f:p.slice(4)};return}
- var id=S.view.id,cn={s:e.s,n:0,id:id};if(e.s=='radio')cn={s:'casa'};if(e.s=='porta'){if(r[1].ppl)cn={s:'casa'};else if(id=='irma')cn=r[1].hp?{s:'porta',n:1}:{s:'casa'};else if(id=='porta')cn=r[1].hp?{s:'porta',id:'ladrao'}:{s:'casa'};}if(r[1].quem&&e.s!='porta')cn.quem=r[1].quem;if((id=='crianca'||id=='bia'))cn.id='';if(id=='carrosom'||id=='cao')cn.id='';mostra(e.t,r[0],r[1],p,cn);if(S.hp<=0)S.causa='Você não resistiu aos ferimentos.'}
-function vai(p){if(p=='morte'){S.view={t:'morte'};return}if(p=='dia'){amanhece();return}if(EV[p]){S.view={t:'ev',id:p};return}S.view={t:'base'}}
+ if(r[1].arma||0){}var id=S.view.id,cn={s:e.s,n:0,id:id};if(e.s=='radio')cn={s:'casa'};if(e.s=='porta'){if(r[1].ppl)cn={s:'casa'};else if(id=='irma')cn=r[1].hp?{s:'porta',n:1}:{s:'casa'};else if(id=='porta')cn=r[1].hp?{s:'porta',id:'ladrao'}:{s:'casa'};}if(r[1].quem&&e.s!='porta')cn.quem=r[1].quem;if((id=='crianca'||id=='bia'))cn.id='';if(id=='carrosom'||id=='cao')cn.id='';mostra(e.t,r[0],r[1],p,cn);if(S.hp<=0)S.causa='Você não resistiu aos ferimentos.'}
+function vai(p){if(p=='comeca'){S.view={t:'ev',id:'barulho'};S.cap=Math.max(S.cap,1);return}if(p=='luta'){S.view={t:'luta'};return}if(p=='morte'){S.view={t:'morte'};return}if(p=='dia'){amanhece();return}if(EV[p]){S.view={t:'ev',id:p};return}S.view={t:'base'}}
 function peso(){return Math.min(16,Math.floor((S.day-20)*.7))}
-function amanhece(){S.day++;S.en=2;var id;
+function amanhece(){S.day++;S.en=2;S.papo={};S.chuva=P(.24)?1:0;var id;
  if(S.sig<3&&S.day>=S.nextSig){id='sinal'+(S.sig+1);S.nextSig=S.day+6}
- else{var l=[];for(var k in EV){if(/^(sinal|v\d|barulho)/.test(k)||S.rec.indexOf(k)>=0)continue;var e=EV[k];if(e.se&&!e.se())continue;if(k=='caminhao'&&(S.day<25||S.dossie))continue;if(k=='exercito'&&S.day<25)continue;if((k=='arma'||k=='moto'||k=='irma'||k=='exercito')&&S.vistos[k])continue;l.push(k)}
- if(!l.length)l=['chuva','feira','carrosom','igreja'];id=l[R(0,l.length-1)];if(!S.dossie&&S.day>=32&&S.rec.indexOf('caminhao')<0&&P(.4))id='caminhao'}
- S.rec.push(id);if(S.rec.length>6)S.rec.shift();S.vistos[id]=1;S.view={t:'ev',id:id}}
+ else{var l=[];for(var k in EV){if(/^(sinal|v\d|barulho|pro|mb_)/.test(k)||S.rec.indexOf(k)>=0)continue;var e=EV[k];if(e.se&&!e.se())continue;if(k=='caminhao'&&(S.day<25||S.dossie))continue;if(k=='exercito'&&S.day<25)continue;if((e.uma||k=='arma'||k=='moto'||k=='irma'||k=='exercito')&&S.vistos[k])continue;l.push(k)}
+ if(!l.length)l=['chuva','feira','carrosom','igreja'];id=l[R(0,l.length-1)];var rc=['porta','crianca','bia','clara','irma','raimundo'].filter(function(k){return l.indexOf(k)>=0});if(S.ppl<4&&rc.length&&P(.32))id=rc[R(0,rc.length-1)];if(!S.dossie&&S.day>=32&&S.rec.indexOf('caminhao')<0&&P(.4))id='caminhao'}
+ S.rec.push(id);if(S.rec.length>10)S.rec.shift();S.vistos[id]=1;S.view={t:'ev',id:id}}
 function usa(k){if(!S[k])return;S[k]--;S.msg='';
  if(k=='food'){S.fome=clamp(S.fome+38,0,100);S.msg='Feijão gelado, direto da lata. Comida no corpo +38.'}
  if(k=='water'){S.sede=clamp(S.sede+42,0,100);S.msg='Você bebe devagar. Água no corpo +42.'}
- if(k=='med'){S.hp=clamp(S.hp+32,0,100);S.msg='O curativo segura. Vida +32.'}
- if(k=='fresh'){S.fc++;S.fome=clamp(S.fome+45,0,100);if(P(.35)){S.hp-=14;S.msg='O fungo queima por dentro. Comida no corpo +45, vida −14.'+(S.fc>2?' Qualquer outra pessoa já teria virado Oco. Você, não.':'');if(S.hp<=0){S.causa='A comida fresca estava contaminada demais.';S.view={t:'morte'}}}else S.msg='Uma delícia. Comida no corpo +45.'+(S.fc>2?' Estranho: já era para você ter virado Oco.':'')}}
+ if(k=='med'){var cu=S.per==1?50:34;S.hp=clamp(S.hp+cu,0,100);S.msg='O curativo segura. Vida +'+cu+'.'}
+ if(k=='fresh'){S.fc++;S.fome=clamp(S.fome+45,0,100);if(!S.up.fogao&&P(.35)){S.hp-=14;S.msg='O fungo queima por dentro. Comida no corpo +45, vida −14.'+(S.fc>2?' Qualquer outra pessoa já teria virado Oco. Você, não.':'');if(S.hp<=0){S.causa='A comida fresca estava contaminada demais.';S.view={t:'morte'}}}else S.msg='Uma delícia. Comida no corpo +45.'+(S.fc>2?' Estranho: já era para você ter virado Oco.':'')}}
 function explora(l){S.ctx=l;S.view={t:'ida'}}
-function parte(m){var L=LUG[S.ctx],risco=L.r+.05+S.noise*.015+Math.min(.18,(S.day-20)*.006),fx=L.f(),n='';S.en--;S.msg='';
+function parte(m){var L=LUG[S.ctx],risco=L.r+.05-(S.per==0?.05:0)-(S.roupa==5?.05:0)-(S.chuva?.05:0)+S.noise*.015+Math.min(.18,(S.day-20)*.006),fx=L.f(),n='';S.en--;S.msg='';S.lugs[S.ctx]=1;
  S.fome=clamp(S.fome-5,0,100);S.sede=clamp(S.sede-6,0,100);
- if(m=='bike'){risco-=.05;n='A bicicleta desliza sem ruído. ';for(var b in fx)if(b!='carro'&&b!='arma'&&fx[b]&&P(.35))fx[b]++}
- if(m=='carro'){fx.fuel=(fx.fuel||0)-1;for(var k in fx)if(k!='fuel'&&k!='carro'&&k!='arma'&&fx[k])fx[k]+=S.carro-1;fx.noise=2;risco+=.05;n='Com o veículo, cabe muito mais coisa. '}
+ if(m=='bike'){risco-=.05;n='A bicicleta desliza sem ruído. ';for(var b in fx)if(b!='carro'&&b!='arma'&&b!='roupa'&&fx[b]>0&&P(.35))fx[b]++}
+ if(m=='carro'){fx.fuel=(fx.fuel||0)-1;for(var k in fx)if(k!='fuel'&&k!='carro'&&k!='arma'&&k!='roupa'&&fx[k]>0)fx[k]+=S.carro-1;fx.noise=2;risco+=.05;n='Com o veículo, cabe muito mais coisa. '}
+ for(var mm in MISLUG)if(MISLUG[mm]==S.ctx&&S.mis[mm]=='ativa'){aplica(fx);S.view={t:'ev',id:'mb_'+mm};return}
  if(P(risco)){S.pend=fx;S.view={t:'enc'};return}
- mostra(L.n,n+['Prateleiras quase vazias, mas não totalmente.','Tudo quieto. Você entra, pega e sai.','Alguém passou por aqui antes, com pressa. Deixou coisa para trás.','Você anda na ponta dos pés e volta inteiro.'][R(0,3)],fx,'base',{s:L.s})}
-function encontro(i){var L=LUG[S.ctx],fx=S.pend,meio={},k;S.pend=null;for(k in fx)meio[k]=k=='carro'||k=='arma'||fx[k]<0||k=='noise'?fx[k]:Math.floor(fx[k]/2);
- var r;if(i==0){r=luta(L.r>.4?.08:0)?[golpe()+' e o caminho fica livre. Você leva tudo.',tiro(fx)]:['Ele te derruba antes de você reagir. Você escapa sem nada.',tiro({hp:-R(18,28)-peso()})]}
+ mostra(L.n,n+['Prateleiras quase vazias, mas não totalmente.','Tudo quieto. Você entra, pega e sai.','Alguém passou por aqui antes, com pressa. Deixou coisa para trás.','Você anda na ponta dos pés e volta inteir@.'][R(0,3)],fx,'base',{s:L.s})}
+function encontro(i){var L=LUG[S.ctx],fx=S.pend,meio={},k;S.pend=null;for(k in fx)meio[k]=k=='carro'||k=='arma'||k=='roupa'||fx[k]<0||k=='noise'?fx[k]:Math.floor(fx[k]/2);
+ var r;if(i==0){iniciaLuta(L.r>.4?2:1,fx,{s:L.s,id:'luta'},L.n,'base');return}
+ if(i==3){r=P(.8)?['A lata quica até o fundo e o Oco vai atrás do som. Você enche a mochila e sai andando.',fx]:['A lata bate e para. Ele nem vira a cabeça para ela. Vira para você.',{hp:-R(12,20)}];r[1].food=(r[1].food||0)-1}
  else if(i==1){r=P(.62+(S.carro==1?.12:0))?['Você larga metade das coisas e corre sem olhar para trás.',meio]:['Você tropeça no meio-fio e ele te alcança.',{hp:-R(12,20)-peso()}]}
  else r=P(.55+(S.dog?.1:0))?['Você prende a respiração atrás do balcão. Ele passa a um palmo do seu rosto e vai embora.',fx]:['O seu estômago ronca. Ele escuta.',{hp:-R(16,26)-peso()}];
  mostra(L.n,r[0],r[1],'base',{s:L.s});if(S.hp<=0)S.causa='Você caiu buscando mantimentos: '+L.n.toLowerCase()+'.'}
-function obra(id){var o;OBRAS.forEach(function(q){if(q.id==id)o=q});if(!o||S.en<1||!o.se()||!pode(o.c))return;S.en--;S.scrap-=o.c.scrap;var antes={};for(var k in o.fx)antes[k]=o.fx[k];
- mostra('Oficina',o.fx.casa?'Você leva o que cabe nos braços e fecha a porta nova por dentro. Um degrau a mais longe do chão.':'Com as mãos cortadas e a cabeça no lugar, você termina o serviço.',antes,'base',{s:'casa'});S.view.c.push(['Sucata −'+o.c.scrap,0])}
+function obra(id){var o;OBRAS.forEach(function(q){if(q.id==id)o=q});if(!o||S.en<1||!o.se()||!podeObra(o))return;S.en--;S.scrap-=custo(o);if(o.trei)S.trei++;var antes={};for(var k in o.fx)antes[k]=o.fx[k];
+ mostra('Oficina',o.fx.casa?'Você leva o que cabe nos braços e fecha a porta nova por dentro. Um degrau a mais longe do chão.':'Com as mãos cortadas e a cabeça no lugar, você termina o serviço.',antes,'base',{s:'casa'});if(custo(o))S.view.c.push(['Sucata −'+custo(o),0]);if(o.x)S.view.x=o.x}
 function descansa(){if(S.en<1)return;S.en--;mostra('Descanso','Você deita com um olho aberto.',{hp:12,noise:-2},'base',{s:'casa'})}
-function dorme(){var t=['A noite passa quieta.'],fx={fome:-26,sede:-31},n=0;S.msg='';
- var c=clamp(.08+S.noise*.06+Math.min(.2,(S.day-20)*.007)-(S.dog?.05:0)-S.casa*.02,.02,.7);
+function dorme(){var t=['A noite passa quieta.'],fx={fome:-26,sede:S.roupa==2?-25:-31,nat:1},n=0;S.msg='';
+ var c=clamp(.08+S.noise*.06+Math.min(.2,(S.day-20)*.007)-(S.dog?.05:0)-S.casa*.02-(S.up.alarme?.06:0),.02,.75);
  if(P(c)){n=3;if(P(clamp(.18+poder()*.12+S.def*.06+S.ppl*.05,0,.92))){t=[golpe()+' pela janela e eles recuam antes de entrar.'];tiro(fx)}
-  else{fx.hp=-Math.max(6,R(22,38)+peso()-S.casa*4-S.def*3);t=['Eles vieram atrás do barulho. A porta cedeu e você passou a noite lutando.'];if(S.def)fx.def=-1}}
+  else{fx.hp=-Math.max(6,R(24,40)+peso()-S.casa*4-S.def*3-armadura()-(S.up.alarme?6:0));t=['Eles vieram atrás do barulho. A porta cedeu e você passou a noite lutando.'];if(S.def)fx.def=-1}}
  else if(S.dog&&P(.2))t=['O Caramelo dorme na porta. Hoje você também dorme.'];
  fx.noise=(fx.noise||0)-3;
  if(S.casa>1){fx.food=S.casa-1;fx.water=S.casa-1;t.push(S.casa>2?'A horta protegida e o poço sustentam o grupo.':'O poço e a mandioca velha da chácara ajudam.')}
+ if(S.up.filtro){fx.water=(fx.water||0)+1;t.push('O filtro de barro encheu uma garrafa.')}if(S.up.horta)fx.fresh=1;if(S.up.cuida&&tem('neide')&&!fx.hp)fx.hp=8;
  if(S.ppl){var g=Math.ceil(S.ppl/2);if(S.food+(fx.food||0)>=g){fx.food=(fx.food||0)-g;if(P(.55)){var a=['food','water','scrap'][R(0,2)];fx[a]=(fx[a]||0)+S.ppl;t.push('O grupo comeu e trouxe coisas da rua.')}else t.push('O grupo comeu com você.')}else{fx.ppl=-1;t.push('Não tinha comida para todos. De madrugada, '+(ultimo()=='Sua irmã'?'sua irmã':ultimo())+(S.grupo[S.grupo.length-1]=='neide'?' foram':' foi')+' embora.')}}
- var f=S.fome+fx.fome,s=S.sede+fx.sede;
+ var dd=[.8,1,1.15][S.dif];fx.fome=Math.round(fx.fome*dd);fx.sede=Math.round(fx.sede*dd);var f=S.fome+fx.fome,s=S.sede+fx.sede;
  if(f<=0){fx.hp=(fx.hp||0)-28;t.push('A fome dói. Você precisa comer hoje.')}
  if(s<=0){fx.hp=(fx.hp||0)-34;t.push('A sede racha a sua boca. Você precisa beber hoje.')}
  if(f>40&&s>40&&!fx.hp)fx.hp=6;
- S.causa=n&&fx.hp<-34?'Os Ocos entraram e você estava fraco demais.':s<=0?'Você morreu de sede.':f<=0?'Você morreu de fome.':'Os Ocos entraram durante a noite.';
+ S.causa=n&&fx.hp<-34?'Os Ocos entraram e você estava frac@ demais.':s<=0?'Você morreu de sede.':f<=0?'Você morreu de fome.':'Os Ocos entraram durante a noite.';
  mostra('Noite',t.join(' '),fx,'dia',{s:'casa',n:n,noite:1})}
-function viaja(){if(!pode(VIAGEM))return;S.msg='';aplica({fuel:-4,food:-3});S.view={t:'ev',id:'v1'}}
+function viaja(){if(!pode(VIAGEM))return;S.cap=5;S.msg='';aplica({fuel:-4,food:-3});S.view={t:'ev',id:'v1'}}
+
+
+/* ===== COMBATE ===== */
+function iniciaLuta(n,fx,cena,titulo,prox){S.L={hp:100,n:n,i:R(0,3),fx:fx||{},cena:cena,t:titulo,prox:prox||'base',ab:0,msg:n>1?'São '+n+'. O primeiro vem na sua direção, com os braços esticados.':'Ele vem na sua direção, com os braços esticados.',an:null};S.view={t:'luta'}}
+function turno(a){var L=S.L,d=0,m='',an={a:a},ac;
+ if(a=='foge'){if(P(.55+(S.carro==1?.1:0)+L.ab*.2)){var meio={},k;for(k in L.fx)meio[k]=k=='carro'||k=='arma'||k=='roupa'||L.fx[k]<0||k=='noise'?L.fx[k]:Math.floor(L.fx[k]/2);S.L=null;mostra(L.t,'Você larga metade das coisas e corre sem olhar para trás.',meio,L.prox,L.cena);return}m='Você tenta correr, mas ele fecha o caminho. '}
+ if(a=='golpe'){ac=P(clamp(.62+S.trei*.07+(S.per==3?.12:0)+L.ab*.35,0,.97));d=ac?Math.round(([22,34,50,32,38][S.arma]+R(-5,8))*(1+L.ab*.5)):0;m=ac?['O golpe acerta em cheio. ','Você acerta o ombro dele. ','Ele cambaleia. '][R(0,2)]:'Você erra por pouco. ';an.ok=ac;L.ab=0}
+ if(a=='tiro'){ac=P(.84+L.ab*.12);S.ammo--;S.noise=clamp(S.noise+(S.up.silen?1:2),0,10);d=ac?(S.arma==4?120:78)+R(0,20):0;m=ac?'O tiro acerta. ':'O tiro passa raspando. ';an.ok=ac;L.ab=0}
+ if(a=='esq'){ac=P(.74+(S.per==3?.1:0));m=ac?'Você desvia e ele fica de lado, com a guarda aberta. ':'Você desvia tarde demais. ';L.ab=ac?1:0;an.ok=ac}
+ var aj=0;if(a!='foge'&&S.ppl&&P(.12+S.ppl*.07)){aj=R(14,24);var g=S.grupo[R(0,S.grupo.length-1)];if(g=='clara')g=null;if(g){m+=NOMEC[g]+' ajuda. ';d+=aj}}
+ L.hp-=d;an.d=d;
+ if(L.hp<=0){S.kills++;L.n--;an.cai=1;if(L.n<1){var f=L.fx;S.L=null;mostra(L.t,m+(L.vence||'O Oco cai e a sala fica quieta de novo. Você leva tudo o que encontrou.'),f,L.prox,L.cena);S.view.an=an;return}
+  L.hp=100;L.i=(L.i+1)%4;L.msg=m+'Ele cai. Vem mais um.';L.an=an;return}
+ /* vez dele */
+ if(a=='esq'&&L.ab){L.msg=m;L.an=an;return}
+ if(P(a=='esq'?.7:.46)){var x=Math.max(3,R(9,16)+Math.floor(peso()/3)-Math.ceil(armadura()/2));x=Math.max(2,Math.round(x*[.7,1,1.35][S.dif]));S.hp=clamp(S.hp-x,0,100);an.dor=x;m+='Ele te arranha. Vida −'+x+'.'}else{an.erra=1;m+='Os dentes batem no ar.'}
+ L.msg=m;L.an=an;if(S.hp<=0){S.causa='Você caiu lutando: '+L.t.toLowerCase()+'.';S.L=null;S.view={t:'morte'}}}
+
+/* ===== MISSÕES ===== */
+var MISLUG={bia:'delegacia',velho:'represa',irma:'igreja',clara:'escola'};
+function upsN(){var n=0;['fogao','horta'].forEach(function(k){if(S.up[k])n++});return n}
+var MIS=[
+{id:'sinal',pr:1,t:'A voz do Norte',d:'Ouça as três transmissões do rádio.',v:function(){return [S.sig,3]},p:{fuel:4}},
+{id:'norte',pr:1,t:'Tudo pronto',d:'Junte veículo a motor, 8 de gasolina e 6 latas para a viagem.',se:function(){return S.sig>2},v:function(){return [(S.carro>1?1:0)+(S.fuel>7?1:0)+(S.food>5?1:0),3]},p:{med:2}},
+{id:'dossie',pr:1,t:'O segredo da Verdane',d:'Descubra o que foi a Fase 2. Caminhões brancos, soldados e papéis podem ajudar.',se:function(){return S.sig>0},v:function(){return [S.dossie,1]},p:{ammo:3,med:1}},
+{id:'semana',t:'Primeira semana',d:'Sobreviva até o dia 27.',v:function(){return [S.day-20,7]},p:{food:2,water:2}},
+{id:'casa',t:'Um teto melhor',d:'Mude para uma casa com muro.',v:function(){return [S.casa,1]},p:{scrap:5}},
+{id:'amigos',t:'Ninguém fica para trás',d:'Tenha dois companheiros com você.',v:function(){return [S.ppl,2]},p:{food:3}},
+{id:'caca',t:'Mão firme',d:'Derrote cinco Ocos em combate.',v:function(){return [S.kills,5]},p:{ammo:6}},
+{id:'mapa',t:'Conhecer o terreno',d:'Explore seis lugares diferentes.',v:function(){return [Object.keys(S.lugs).length,6]},p:{roupa:4}},
+{id:'desp',t:'Despensa cheia',d:'Junte dez latas.',v:function(){return [S.food,10]},p:{ac:3,water:2}},
+{id:'roca',t:'Comida que não mata',d:'Monte o fogareiro e a horta.',se:function(){return S.casa>0},v:function(){return [upsN(),2]},p:{water:4}},
+{id:'tiao',q:'tiao',t:'O furgão do Tião',d:'Entregue 10 de sucata e 2 de gasolina para ele terminar o conserto.',e:{scrap:10,fuel:2},p:{carro:3,conf:{tiao:2}},f:'"Escuta esse motor." Tião gira a chave e a caminhonete ronca baixinho, quase educada. "Meu pai dizia que eu nunca ia terminar nada. Olha aí, pai."'},
+{id:'neide',q:'neide',t:'O ar do Juninho',d:'Entregue 3 remédios para a asma do neto dela.',e:{med:3},p:{up:'cuida',hp:10,conf:{neide:2}},f:'Juninho respira fundo, e o quarto inteiro respira com ele. "Agora deixa que eu cuido de vocês", diz Neide. Toda noite calma, ela passa olhando os curativos.'},
+{id:'bia',q:'bia',t:'A moto da Bia',d:'Vá à delegacia recuperar a moto que era da mãe dela.',l:1},
+{id:'velho',q:'velho',t:'As sementes de Raimundo',d:'Vá à represa. Precisa pelo menos de uma bicicleta.',l:1},
+{id:'irma',q:'irma',t:'A carta',d:'Vá à igreja onde a mãe de vocês casou.',l:1},
+{id:'clara',q:'clara',t:'O caderno de Clara',d:'Volte à escola e procure o caderno dela.',l:1}];
+function visiveis(){return MIS.filter(function(m){if(S.mis[m.id]=='feita')return false;if(m.q)return S.mis[m.id]=='ativa'&&tem(m.q);return !m.se||m.se()})}
+function prontaM(m){if(m.l)return false;if(m.e)return pode(m.e);var v=m.v();return v[0]>=v[1]}
+function conclui(id){var m;MIS.forEach(function(x){if(x.id==id)m=x});if(!m||!prontaM(m))return;var fx={},k;for(k in m.e||{})fx[k]=-m.e[k];for(k in m.p)fx[k]=m.p[k];S.mis[id]='feita';mostra(m.t,m.f||'Mais um passo. Você risca a tarefa na parede e guarda o que ganhou.',fx,'base',{s:'casa',fala:m.q});S.view.c.unshift(['Missão concluída',1]);S.view.ev='c_'+(m.q||'')}
+
+/* ===== CONVERSAS ===== */
+var CONV={
+tiao:[['"Fiquei onze horas em cima daquela geladeira. Contei os azulejos. Oitenta e quatro. Você já ficou preso assim?"',[['"Dezenove dias na quitinete."','"Então você sabe. A cabeça vira o pior Oco." Ele ri, mas para rápido.',1],['"Melhor não pensar nisso."','"É. Melhor." Ele volta a limpar a mesma peça que já estava limpa.',0]]],
+ ['"Eu deixei meu irmão para trás. Na segunda noite. Ele gritou meu nome e eu não voltei. Você teria voltado?"',[['"Você fez o que dava para fazer."','Ele balança a cabeça, sem acreditar, mas senta do seu lado.',1],['"Eu teria voltado."','O silêncio dura um tempo enorme. "É. Eu sei."',-1]]],
+ ['"Achei uma caminhonete quase inteira. Falta peça, falta gasolina, sobra vontade. Me ajuda a terminar?"',[['"Fala do que você precisa."','"Dez de sucata e um golinho de gasolina. Vai ficar uma beleza."',1,'tiao']]]],
+neide:[['"O Juninho perguntou se a mãe dele também virou. Trinta anos dando notícia ruim em hospital e eu travei."',[['"Diga a verdade, com carinho."','"É. Criança sente mentira de longe." Ela enxuga os óculos na saia.',1],['"Deixe ele ter esperança."','"Esperança também machuca, sabia?" Mas ela aperta a sua mão.',1]]],
+ ['"Na Noite Zero eu estava de plantão. Doze pacientes levantaram da cama. Doze. Eu chamei cada um pelo nome."',[['Ouvir em silêncio','Ela diz os doze nomes, um por um. Você escuta todos.',2],['"Não foi culpa sua."','"Eu sei. Mas o corpo não sabe."',1]]],
+ ['"O peito do menino está chiando de novo. Eu sei o que ele precisa, mas não tenho."',[['"Eu consigo. Quantos?"','"Três caixas. Deus te pague, porque eu não tenho com quê."',1,'neide']]]],
+irma:[['"Dois mil quilômetros. Sabe o que me fez andar? Raiva. Você nunca atendia o telefone."',[['"Eu tinha vergonha de estar sem dinheiro."','"Que besteira. Que besteira enorme." Ela te dá um soco fraco no ombro.',1],['"Você também não ligava."','"É verdade." Ela quase sorri.',0]]],
+ ['"Na estrada, eu fiz uma coisa. Tinha um homem com água. Eu não vou contar o resto. Só queria que alguém soubesse que tem um resto."',[['"Eu sei quem você é. Isso não muda."','Ela encosta a cabeça no seu ombro, como fazia no banco de trás do carro.',2],['"Me conta quando quiser."','"Talvez no Norte."',1]]],
+ ['"Lembra da igreja da mãe? Do terceiro banco? Sonhei que tinha alguma coisa lá."',[['"Então vamos olhar."','"Sério? Você sempre dizia que sonho é sobra de janta."',1,'irma']]]],
+bia:[['"Entreguei comida em todas as ruas desta cidade. Sabe quantas pessoas me ofereceram água? Quatro. Eu lembro o endereço das quatro."',[['Oferecer a sua garrafa','"Cinco", ela diz.',2],['"O mundo já era meio Oco antes."','"Ha! Essa eu vou roubar."',1]]],
+ ['"Você confia nesse povo todo? Eu durmo com um olho aberto. Nada pessoal."',[['"Confio. Alguém tem que começar."','Ela pensa. "Tá. Mas eu fico perto da porta."',1],['"Também durmo assim."','Ela te estende a mão. Vocês apertam, muito sérios, e depois riem.',1]]],
+ ['"Minha moto está no pátio da delegacia. Apreenderam uma semana antes de tudo acabar. Multa de estacionamento, acredita?"',[['"Vamos buscar."','"Assim, fácil?" Ela já está calçando a bota.',1,'bia']]]],
+velho:[['"Plantei soja da Verdane. Eu, com esta mão. Cresceu tão bonita que eu tirei foto. Mandei para todo mundo."',[['"O senhor não tinha como saber."','"Tinha, sim. Planta que não pede chuva não é planta, é outra coisa."',1],['"Muita gente plantou."','"Muita gente. É isso que me tira o sono."',0]]],
+ ['"Antigamente, quando o rádio pegava, eu dançava com a minha velha na cozinha. Agora danço sem música. Dá no mesmo, sabia?"',[['Pedir para ele ensinar um passo','Dois para lá, dois para cá, de meia, sem fazer barulho. Você pisa no pé dele três vezes.',2],['"Como ela se chamava?"','"Iracema." Ele diz o nome como quem acende uma vela.',2]]],
+ ['"Tem semente boa enterrada na beira da represa. Semente de antes. Eu sozinho não chego mais lá."',[['"O senhor me leva até o lugar?"','"Levo. E levo fumo para o santo, por garantia."',1,'velho']]]],
+clara:[['"Eu fiz uma lista de coisas que não fazem barulho. Nuvem. Formiga. Desenho. Você quer colocar uma?"',[['"Abraço."','Ela escreve com capricho e sublinha duas vezes.',2],['"Peixe."','"Boa! Peixe é muito boa."',1]]],
+ ['"Os Ocos são gente que está dormindo muito forte?"',[['"Acho que sim. E alguém vai acordar eles."','"Então a gente não pode machucar muito." Ela volta a desenhar.',1],['"Eu não sei, Clara."','"Tudo bem. A professora também dizia isso às vezes."',1]]],
+ ['"Meu caderno ficou no armário da sala 2. Tem o nome de todo mundo da turma. Eu não quero esquecer ninguém."',[['"A gente vai buscar."','Ela amarra o tênis duas vezes, para garantir.',1,'clara']]]]};
+var SOLTAS={tiao:['"Se um dia isso acabar, abro uma oficina. Você não paga nem o óleo."','"Escutou? Não? Que bom."'],neide:['"Bebeu água hoje? Bebeu mesmo?"','"Juninho te desenhou. Você ficou com seis dedos."'],irma:['"Você ronca. Baixinho, mas ronca. Vamos trabalhar nisso."','"A mãe ia gostar de ver a gente assim."'],bia:['"Cinco estrelas para esta casa. Tirando os vizinhos."','"Aposto uma lata que chove amanhã."'],velho:['"Lua com roda, chuva à porta."','"Devagar se vai longe. E com menos barulho."'],clara:['"Hoje eu pisei em doze folhas secas e nenhuma fez barulho."','"O Caramelo entende tudo. Ele só não quer se meter."']};
+function conversa(k){if(S.papo[k])return;var n=S.conv[k]||0,l=CONV[k];if(n>=l.length||(n==2&&S.mis[k])){S.papo[k]=1;S.view={t:'res',h:NOMEC[k],x:SOLTAS[k][R(0,1)],c:[],prox:'papo',cena:{s:'casa',fala:k},ev:'c_'+k};return}S.view={t:'conv',q:k,n:n}}
+function responde(i){var v=S.view,q=v.q,c=CONV[q][v.n][1][i],f={};S.papo[q]=1;S.conv[q]=v.n+1;if(c[2]){f[q]=c[2]}if(c[3])S.mis[c[3]]='ativa';mostra(NOMEC[q],c[1],c[2]?{conf:f}:{},'papo',{s:'casa',fala:q});S.view.ev='c_'+q;if(c[3])S.view.c.push(['Nova missão: '+MIS.filter(function(m){return m.id==c[3]})[0].t,1])}
+
+/* ===== EPÍLOGOS ===== */
+var EPI={tiao:['Tião seguiu sozinho pela estrada. Dizem que conserta motor em troca de histórias.','Tião abriu a oficina. Na placa, embaixo do nome dele, está o seu.'],neide:['Dona Neide levou Juninho para o interior e nunca mais deu notícia.','Dona Neide montou um posto de saúde. Juninho corre no pátio sem perder o ar.'],irma:['A sua irmã voltou para Belém. Vocês ainda não falam sobre o resto.','A sua irmã mora na casa ao lado. Ela atende o telefone no primeiro toque.'],bia:['Bia foi embora de madrugada, de moto, sem acordar ninguém.','Bia leva remédio e carta para onde ninguém mais vai. Cinco estrelas.'],velho:['Raimundo plantou a última semente e sentou para esperar a chuva.','A roça do Raimundo dá para três cidades. Toda semente vem com o nome Iracema.'],clara:['Clara voltou para a turma dela, no sítio. Levou o caderno.','Clara ensina as crianças menores a ler. A primeira palavra é sempre "abraço".']};
+function epilogo(){return S.grupo.map(function(k){return EPI[k][(S.conf[k]||0)>=3?1:0]}).join(' ')}
+var CAPS=['','Capítulo 1: A quitinete','Capítulo 2: Os vivos','Capítulo 3: A voz','Capítulo 4: A rota','Capítulo 5: O Norte'];
+function capitulo(){var c=S.sig>2?4:S.sig>0?3:S.ppl>0?2:1;if(c>S.cap&&S.cap>0&&S.cap<5){S.cap=c;return CAPS[c]}return ''}
 
 </script>
 <script>
 /* ===== IMAGENS ===== */
-/* cada item: [x,y,largura,altura] em relação aos pés do personagem (800 = altura de uma pessoa) */
-var M={"h000":[-141.0,-742.0,284.0,752.0],"h001":[-141.0,-742.0,284.0,752.0],"h010":[-141.0,-742.0,357.0,752.0],"h011":[-141.0,-742.0,357.0,752.0],"h020":[-141.0,-753.0,397.0,763.0],"h021":[-141.0,-753.0,397.0,763.0],"h030":[-141.0,-742.0,447.0,752.0],"h031":[-141.0,-742.0,447.0,752.0],"h040":[-147.0,-742.0,397.0,752.0],"h041":[-147.0,-742.0,397.0,752.0],"H0n":[-55.6,-855.0,123.8,178.1],"H0f":[-55.6,-855.0,123.8,178.1],"H0m":[-55.6,-855.0,123.8,178.1],"H0r":[-55.6,-855.0,123.8,178.1],"H0d":[-55.6,-855.0,123.8,178.1],"H0e":[-55.6,-855.0,123.8,178.1],"h100":[-141.0,-742.0,284.0,752.0],"h101":[-141.0,-742.0,284.0,752.0],"h110":[-141.0,-742.0,357.0,752.0],"h111":[-141.0,-742.0,357.0,752.0],"h120":[-141.0,-753.0,397.0,763.0],"h121":[-141.0,-753.0,397.0,763.0],"h130":[-141.0,-742.0,447.0,752.0],"h131":[-141.0,-742.0,447.0,752.0],"h140":[-147.0,-742.0,397.0,752.0],"h141":[-147.0,-742.0,397.0,752.0],"H1n":[-55.6,-855.0,123.8,178.1],"H1f":[-55.6,-855.0,123.8,178.1],"H1m":[-55.6,-855.0,123.8,178.1],"H1r":[-55.6,-855.0,123.8,178.1],"H1d":[-55.6,-855.0,123.8,178.1],"H1e":[-55.6,-855.0,123.8,178.1],"h200":[-141.0,-742.0,284.0,752.0],"h201":[-141.0,-742.0,284.0,752.0],"h210":[-141.0,-742.0,357.0,752.0],"h211":[-141.0,-742.0,357.0,752.0],"h220":[-141.0,-753.0,397.0,763.0],"h221":[-141.0,-753.0,397.0,763.0],"h230":[-141.0,-742.0,447.0,752.0],"h231":[-141.0,-742.0,447.0,752.0],"h240":[-147.0,-742.0,397.0,752.0],"h241":[-147.0,-742.0,397.0,752.0],"H2n":[-96.2,-866.2,208.1,189.4],"H2f":[-96.2,-866.2,208.1,189.4],"H2m":[-96.2,-866.2,208.1,189.4],"H2r":[-96.2,-866.2,208.1,189.4],"H2d":[-96.2,-866.2,208.1,189.4],"H2e":[-96.2,-866.2,208.1,189.4],"h300":[-141.0,-742.0,284.0,752.0],"h301":[-141.0,-742.0,284.0,752.0],"h310":[-141.0,-742.0,357.0,752.0],"h311":[-141.0,-742.0,357.0,752.0],"h320":[-141.0,-753.0,397.0,763.0],"h321":[-141.0,-753.0,397.0,763.0],"h330":[-141.0,-742.0,447.0,752.0],"h331":[-141.0,-742.0,447.0,752.0],"h340":[-147.0,-742.0,397.0,752.0],"h341":[-147.0,-742.0,397.0,752.0],"H3n":[-55.6,-855.0,152.5,178.1],"H3f":[-55.6,-855.0,152.5,178.1],"H3m":[-55.6,-855.0,152.5,178.1],"H3r":[-55.6,-855.0,152.5,178.1],"H3d":[-55.6,-855.0,152.5,178.1],"H3e":[-55.6,-855.0,152.5,178.1],"neide":[-123.0,-742.0,244.0,752.0],"neide_n":[-48.8,-863.1,102.5,179.4],"neide_f":[-48.8,-863.1,102.5,179.4],"neide_m":[-48.8,-863.1,102.5,179.4],"menino":[-123.0,-742.0,264.0,752.0],"menino_n":[-76.2,-878.1,163.8,195.0],"menino_f":[-76.2,-878.1,163.8,195.0],"menino_m":[-76.2,-878.1,163.8,195.0],"tiao":[-141.0,-742.0,284.0,752.0],"tiao_n":[-50.6,-853.8,147.5,176.9],"tiao_f":[-50.6,-853.8,147.5,176.9],"tiao_m":[-50.6,-853.8,147.5,176.9],"irma":[-127.0,-826.0,268.0,836.0],"irma_n":[-48.8,-840.6,105.6,156.9],"irma_f":[-48.8,-840.6,105.6,156.9],"irma_m":[-48.8,-840.6,105.6,156.9],"bia":[-123.0,-786.0,264.0,796.0],"bia_n":[-48.8,-840.6,105.6,156.9],"bia_f":[-48.8,-840.6,105.6,156.9],"bia_m":[-48.8,-840.6,105.6,156.9],"velho":[-141.0,-742.0,284.0,752.0],"velho_n":[-96.2,-866.2,210.0,189.4],"velho_f":[-96.2,-866.2,210.0,189.4],"velho_m":[-96.2,-866.2,210.0,189.4],"helena":[-123.0,-742.0,264.0,752.0],"helena_n":[-48.8,-863.1,102.5,179.4],"helena_f":[-48.8,-863.1,102.5,179.4],"helena_m":[-48.8,-863.1,102.5,179.4],"bandA":[-147.0,-742.0,397.0,752.0],"bandA_n":[-50.6,-846.2,116.2,181.9],"bandA_f":[-50.6,-846.2,116.2,181.9],"bandA_m":[-50.6,-846.2,116.2,181.9],"bandB":[-141.0,-753.0,397.0,763.0],"bandB_n":[-50.6,-828.8,107.5,151.9],"bandB_f":[-50.6,-828.8,107.5,151.9],"bandB_m":[-50.6,-828.8,107.5,151.9],"bandC":[-123.0,-786.0,264.0,796.0],"bandC_n":[-48.8,-840.6,105.6,173.1],"bandC_f":[-48.8,-840.6,105.6,173.1],"bandC_m":[-48.8,-840.6,105.6,173.1],"oco0":[-201.3,-875.7,435.7,886.1],"oco1":[-201.3,-884.3,435.7,894.8],"oco2":[-201.3,-880.0,435.7,890.4],"oco3":[-201.3,-884.3,435.7,894.8],"cao1":[-171.5,-330.8,378.5,340.0],"cao0":[-208.3,-353.3,450.0,362.5],"v1":[-141.0,-85.7,282.0,98.7],"v2":[-141.0,-110.3,282.0,123.3],"v3":[-148.3,-140.3,294.7,153.3],"v4":[-152.3,-144.3,322.7,157.3],"som":[-131.0,-170.3,262.0,183.3],"caminhao":[-133.7,-121.0,270.3,130.3],"carroca":[-67.3,-146.3,134.7,150.7],"sucata":[-36.3,-54.3,82.7,56.7],"lata0":[-2.0,-32.0,25.0,34.0],"lata1":[-2.0,-32.0,25.0,34.0],"lata2":[-2.0,-32.0,25.0,34.0],"lata3":[-2.0,-32.0,25.0,34.0],"garrafa":[-2.0,-48.0,21.0,50.0],"kit":[-2.0,-31.0,38.0,33.0],"bala":[-2.0,-25.0,36.0,27.0],"galao":[-2.0,-56.0,34.0,58.0],"tabua":[-2.0,-2.0,144.0,21.0],"fruta":[-2.0,-28.2,40.0,30.2]};
+var M={"P00n":[-55.6,-855.0,123.8,178.1],"P00f":[-55.6,-855.0,123.8,178.1],"P00m":[-55.6,-855.0,123.8,178.1],"P00r":[-55.6,-855.0,123.8,178.1],"P00d":[-55.6,-855.0,123.8,178.1],"P00e":[-55.6,-855.0,123.8,178.1],"P00b":[-55.6,-855.0,123.8,178.1],"P01n":[-55.6,-855.0,152.5,178.1],"P01f":[-55.6,-855.0,152.5,178.1],"P01m":[-55.6,-855.0,152.5,178.1],"P01r":[-55.6,-855.0,152.5,178.1],"P01d":[-55.6,-855.0,152.5,178.1],"P01e":[-55.6,-855.0,152.5,178.1],"P01b":[-55.6,-855.0,152.5,178.1],"P02n":[-96.2,-866.2,208.1,189.4],"P02f":[-96.2,-866.2,208.1,189.4],"P02m":[-96.2,-866.2,208.1,189.4],"P02r":[-96.2,-866.2,208.1,189.4],"P02d":[-96.2,-866.2,208.1,189.4],"P02e":[-96.2,-866.2,208.1,189.4],"P02b":[-96.2,-866.2,208.1,189.4],"P03n":[-55.6,-855.0,123.8,190.6],"P03f":[-55.6,-855.0,123.8,190.6],"P03m":[-55.6,-855.0,123.8,190.6],"P03r":[-55.6,-855.0,123.8,190.6],"P03d":[-55.6,-855.0,123.8,190.6],"P03e":[-55.6,-855.0,123.8,190.6],"P03b":[-55.6,-855.0,123.8,190.6],"p0000":[-141.0,-742.0,284.0,752.0],"p0001":[-141.0,-742.0,284.0,752.0],"p0010":[-141.0,-742.0,357.0,752.0],"p0011":[-141.0,-742.0,357.0,752.0],"p0020":[-141.0,-753.0,397.0,763.0],"p0021":[-141.0,-753.0,397.0,763.0],"p0030":[-141.0,-742.0,447.0,752.0],"p0031":[-141.0,-742.0,447.0,752.0],"p0040":[-147.0,-742.0,397.0,752.0],"p0041":[-147.0,-742.0,397.0,752.0],"p0100":[-141.0,-742.0,284.0,752.0],"p0101":[-141.0,-742.0,284.0,752.0],"p0110":[-141.0,-742.0,357.0,752.0],"p0111":[-141.0,-742.0,357.0,752.0],"p0120":[-141.0,-753.0,397.0,763.0],"p0121":[-141.0,-753.0,397.0,763.0],"p0130":[-141.0,-742.0,447.0,752.0],"p0131":[-141.0,-742.0,447.0,752.0],"p0140":[-147.0,-742.0,397.0,752.0],"p0141":[-147.0,-742.0,397.0,752.0],"p0200":[-141.0,-742.0,284.0,752.0],"p0201":[-141.0,-742.0,284.0,752.0],"p0210":[-141.0,-742.0,357.0,752.0],"p0211":[-141.0,-742.0,357.0,752.0],"p0220":[-141.0,-753.0,397.0,763.0],"p0221":[-141.0,-753.0,397.0,763.0],"p0230":[-141.0,-742.0,447.0,752.0],"p0231":[-141.0,-742.0,447.0,752.0],"p0240":[-147.0,-742.0,397.0,752.0],"p0241":[-147.0,-742.0,397.0,752.0],"p0300":[-141.0,-742.0,284.0,752.0],"p0301":[-141.0,-742.0,284.0,752.0],"p0310":[-141.0,-742.0,357.0,752.0],"p0311":[-141.0,-742.0,357.0,752.0],"p0320":[-141.0,-753.0,397.0,763.0],"p0321":[-141.0,-753.0,397.0,763.0],"p0330":[-141.0,-742.0,447.0,752.0],"p0331":[-141.0,-742.0,447.0,752.0],"p0340":[-147.0,-742.0,397.0,752.0],"p0341":[-147.0,-742.0,397.0,752.0],"p0400":[-141.0,-742.0,284.0,752.0],"p0401":[-141.0,-742.0,284.0,752.0],"p0410":[-141.0,-742.0,357.0,752.0],"p0411":[-141.0,-742.0,357.0,752.0],"p0420":[-141.0,-753.0,397.0,763.0],"p0421":[-141.0,-753.0,397.0,763.0],"p0430":[-141.0,-742.0,447.0,752.0],"p0431":[-141.0,-742.0,447.0,752.0],"p0440":[-147.0,-742.0,397.0,752.0],"p0441":[-147.0,-742.0,397.0,752.0],"p0500":[-141.0,-742.0,284.0,752.0],"p0501":[-141.0,-742.0,284.0,752.0],"p0510":[-141.0,-742.0,357.0,752.0],"p0511":[-141.0,-742.0,357.0,752.0],"p0520":[-141.0,-753.0,397.0,763.0],"p0521":[-141.0,-753.0,397.0,763.0],"p0530":[-141.0,-742.0,447.0,752.0],"p0531":[-141.0,-742.0,447.0,752.0],"p0540":[-147.0,-742.0,397.0,752.0],"p0541":[-147.0,-742.0,397.0,752.0],"P10n":[-50.6,-844.4,116.9,167.5],"P10f":[-50.6,-844.4,116.9,167.5],"P10m":[-50.6,-844.4,116.9,167.5],"P10r":[-50.6,-844.4,116.9,167.5],"P10d":[-50.6,-844.4,116.9,167.5],"P10e":[-50.6,-844.4,116.9,167.5],"P10b":[-50.6,-844.4,116.9,167.5],"P11n":[-50.6,-853.8,147.5,176.9],"P11f":[-50.6,-853.8,147.5,176.9],"P11m":[-50.6,-853.8,147.5,176.9],"P11r":[-50.6,-853.8,147.5,176.9],"P11d":[-50.6,-853.8,147.5,176.9],"P11e":[-50.6,-853.8,147.5,176.9],"P11b":[-50.6,-853.8,147.5,176.9],"P12n":[-96.2,-866.2,210.6,189.4],"P12f":[-96.2,-866.2,210.6,189.4],"P12m":[-96.2,-866.2,210.6,189.4],"P12r":[-96.2,-866.2,210.6,189.4],"P12d":[-96.2,-866.2,210.6,189.4],"P12e":[-96.2,-866.2,210.6,189.4],"P12b":[-96.2,-866.2,210.6,189.4],"P13n":[-50.6,-844.4,116.9,180.0],"P13f":[-50.6,-844.4,116.9,180.0],"P13m":[-50.6,-844.4,116.9,180.0],"P13r":[-50.6,-844.4,116.9,180.0],"P13d":[-50.6,-844.4,116.9,180.0],"P13e":[-50.6,-844.4,116.9,180.0],"P13b":[-50.6,-844.4,116.9,180.0],"p1000":[-141.0,-742.0,284.0,752.0],"p1001":[-141.0,-742.0,284.0,752.0],"p1010":[-141.0,-742.0,357.0,752.0],"p1011":[-141.0,-742.0,357.0,752.0],"p1020":[-141.0,-753.0,397.0,763.0],"p1021":[-141.0,-753.0,397.0,763.0],"p1030":[-141.0,-742.0,447.0,752.0],"p1031":[-141.0,-742.0,447.0,752.0],"p1040":[-147.0,-742.0,397.0,752.0],"p1041":[-147.0,-742.0,397.0,752.0],"p1100":[-141.0,-742.0,284.0,752.0],"p1101":[-141.0,-742.0,284.0,752.0],"p1110":[-141.0,-742.0,357.0,752.0],"p1111":[-141.0,-742.0,357.0,752.0],"p1120":[-141.0,-753.0,397.0,763.0],"p1121":[-141.0,-753.0,397.0,763.0],"p1130":[-141.0,-742.0,447.0,752.0],"p1131":[-141.0,-742.0,447.0,752.0],"p1140":[-147.0,-742.0,397.0,752.0],"p1141":[-147.0,-742.0,397.0,752.0],"p1200":[-141.0,-742.0,284.0,752.0],"p1201":[-141.0,-742.0,284.0,752.0],"p1210":[-141.0,-742.0,357.0,752.0],"p1211":[-141.0,-742.0,357.0,752.0],"p1220":[-141.0,-753.0,397.0,763.0],"p1221":[-141.0,-753.0,397.0,763.0],"p1230":[-141.0,-742.0,447.0,752.0],"p1231":[-141.0,-742.0,447.0,752.0],"p1240":[-147.0,-742.0,397.0,752.0],"p1241":[-147.0,-742.0,397.0,752.0],"p1300":[-141.0,-742.0,284.0,752.0],"p1301":[-141.0,-742.0,284.0,752.0],"p1310":[-141.0,-742.0,357.0,752.0],"p1311":[-141.0,-742.0,357.0,752.0],"p1320":[-141.0,-753.0,397.0,763.0],"p1321":[-141.0,-753.0,397.0,763.0],"p1330":[-141.0,-742.0,447.0,752.0],"p1331":[-141.0,-742.0,447.0,752.0],"p1340":[-147.0,-742.0,397.0,752.0],"p1341":[-147.0,-742.0,397.0,752.0],"p1400":[-141.0,-742.0,284.0,752.0],"p1401":[-141.0,-742.0,284.0,752.0],"p1410":[-141.0,-742.0,357.0,752.0],"p1411":[-141.0,-742.0,357.0,752.0],"p1420":[-141.0,-753.0,397.0,763.0],"p1421":[-141.0,-753.0,397.0,763.0],"p1430":[-141.0,-742.0,447.0,752.0],"p1431":[-141.0,-742.0,447.0,752.0],"p1440":[-147.0,-742.0,397.0,752.0],"p1441":[-147.0,-742.0,397.0,752.0],"p1500":[-141.0,-742.0,284.0,752.0],"p1501":[-141.0,-742.0,284.0,752.0],"p1510":[-141.0,-742.0,357.0,752.0],"p1511":[-141.0,-742.0,357.0,752.0],"p1520":[-141.0,-753.0,397.0,763.0],"p1521":[-141.0,-753.0,397.0,763.0],"p1530":[-141.0,-742.0,447.0,752.0],"p1531":[-141.0,-742.0,447.0,752.0],"p1540":[-147.0,-742.0,397.0,752.0],"p1541":[-147.0,-742.0,397.0,752.0],"P20n":[-55.0,-851.2,120.6,167.5],"P20f":[-55.0,-851.2,120.6,167.5],"P20m":[-55.0,-851.2,120.6,167.5],"P20r":[-55.0,-851.2,120.6,167.5],"P20d":[-55.0,-851.2,120.6,167.5],"P20e":[-55.0,-851.2,120.6,167.5],"P20b":[-55.0,-851.2,120.6,167.5],"P21n":[-55.0,-851.2,148.8,167.5],"P21f":[-55.0,-851.2,148.8,167.5],"P21m":[-55.0,-851.2,148.8,167.5],"P21r":[-55.0,-851.2,148.8,167.5],"P21d":[-55.0,-851.2,148.8,167.5],"P21e":[-55.0,-851.2,148.8,167.5],"P21b":[-55.0,-851.2,148.8,167.5],"P22n":[-92.5,-861.9,200.6,178.1],"P22f":[-92.5,-861.9,200.6,178.1],"P22m":[-92.5,-861.9,200.6,178.1],"P22r":[-92.5,-861.9,200.6,178.1],"P22d":[-92.5,-861.9,200.6,178.1],"P22e":[-92.5,-861.9,200.6,178.1],"P22b":[-92.5,-861.9,200.6,178.1],"P23n":[-55.0,-851.2,120.6,183.8],"P23f":[-55.0,-851.2,120.6,183.8],"P23m":[-55.0,-851.2,120.6,183.8],"P23r":[-55.0,-851.2,120.6,183.8],"P23d":[-55.0,-851.2,120.6,183.8],"P23e":[-55.0,-851.2,120.6,183.8],"P23b":[-55.0,-851.2,120.6,183.8],"p2000":[-123.0,-819.0,264.0,829.0],"p2001":[-127.0,-819.0,268.0,829.0],"p2010":[-123.0,-819.0,339.0,829.0],"p2011":[-127.0,-819.0,343.0,829.0],"p2020":[-123.0,-819.0,379.0,829.0],"p2021":[-127.0,-819.0,383.0,829.0],"p2030":[-123.0,-819.0,429.0,829.0],"p2031":[-127.0,-819.0,433.0,829.0],"p2040":[-133.0,-819.0,383.0,829.0],"p2041":[-133.0,-819.0,383.0,829.0],"p2100":[-123.0,-819.0,264.0,829.0],"p2101":[-127.0,-819.0,268.0,829.0],"p2110":[-123.0,-819.0,339.0,829.0],"p2111":[-127.0,-819.0,343.0,829.0],"p2120":[-123.0,-819.0,379.0,829.0],"p2121":[-127.0,-819.0,383.0,829.0],"p2130":[-123.0,-819.0,429.0,829.0],"p2131":[-127.0,-819.0,433.0,829.0],"p2140":[-133.0,-819.0,383.0,829.0],"p2141":[-133.0,-819.0,383.0,829.0],"p2200":[-123.0,-819.0,264.0,829.0],"p2201":[-127.0,-819.0,268.0,829.0],"p2210":[-123.0,-819.0,339.0,829.0],"p2211":[-127.0,-819.0,343.0,829.0],"p2220":[-123.0,-819.0,379.0,829.0],"p2221":[-127.0,-819.0,383.0,829.0],"p2230":[-123.0,-819.0,429.0,829.0],"p2231":[-127.0,-819.0,433.0,829.0],"p2240":[-133.0,-819.0,383.0,829.0],"p2241":[-133.0,-819.0,383.0,829.0],"p2300":[-123.0,-819.0,264.0,829.0],"p2301":[-127.0,-819.0,268.0,829.0],"p2310":[-123.0,-819.0,339.0,829.0],"p2311":[-127.0,-819.0,343.0,829.0],"p2320":[-123.0,-819.0,379.0,829.0],"p2321":[-127.0,-819.0,383.0,829.0],"p2330":[-123.0,-819.0,429.0,829.0],"p2331":[-127.0,-819.0,433.0,829.0],"p2340":[-133.0,-819.0,383.0,829.0],"p2341":[-133.0,-819.0,383.0,829.0],"p2400":[-123.0,-819.0,264.0,829.0],"p2401":[-127.0,-819.0,268.0,829.0],"p2410":[-123.0,-819.0,339.0,829.0],"p2411":[-127.0,-819.0,343.0,829.0],"p2420":[-123.0,-819.0,379.0,829.0],"p2421":[-127.0,-819.0,383.0,829.0],"p2430":[-123.0,-819.0,429.0,829.0],"p2431":[-127.0,-819.0,433.0,829.0],"p2440":[-133.0,-819.0,383.0,829.0],"p2441":[-133.0,-819.0,383.0,829.0],"p2500":[-123.0,-819.0,264.0,829.0],"p2501":[-127.0,-819.0,268.0,829.0],"p2510":[-123.0,-819.0,339.0,829.0],"p2511":[-127.0,-819.0,343.0,829.0],"p2520":[-123.0,-819.0,379.0,829.0],"p2521":[-127.0,-819.0,383.0,829.0],"p2530":[-123.0,-819.0,429.0,829.0],"p2531":[-127.0,-819.0,433.0,829.0],"p2540":[-133.0,-819.0,383.0,829.0],"p2541":[-133.0,-819.0,383.0,829.0],"P30n":[-48.8,-840.6,105.6,156.9],"P30f":[-48.8,-840.6,105.6,156.9],"P30m":[-48.8,-840.6,105.6,156.9],"P30r":[-48.8,-840.6,105.6,156.9],"P30d":[-48.8,-840.6,105.6,156.9],"P30e":[-48.8,-840.6,105.6,156.9],"P30b":[-48.8,-840.6,105.6,156.9],"P31n":[-48.8,-850.0,143.1,166.2],"P31f":[-48.8,-850.0,143.1,166.2],"P31m":[-48.8,-850.0,143.1,166.2],"P31r":[-48.8,-850.0,143.1,166.2],"P31d":[-48.8,-850.0,143.1,166.2],"P31e":[-48.8,-850.0,143.1,166.2],"P31b":[-48.8,-850.0,143.1,166.2],"P32n":[-92.5,-861.9,201.2,178.1],"P32f":[-92.5,-861.9,201.2,178.1],"P32m":[-92.5,-861.9,201.2,178.1],"P32r":[-92.5,-861.9,201.2,178.1],"P32d":[-92.5,-861.9,201.2,178.1],"P32e":[-92.5,-861.9,201.2,178.1],"P32b":[-92.5,-861.9,201.2,178.1],"P33n":[-48.8,-840.6,105.6,173.1],"P33f":[-48.8,-840.6,105.6,173.1],"P33m":[-48.8,-840.6,105.6,173.1],"P33r":[-48.8,-840.6,105.6,173.1],"P33d":[-48.8,-840.6,105.6,173.1],"P33e":[-48.8,-840.6,105.6,173.1],"P33b":[-48.8,-840.6,105.6,173.1],"p3000":[-123.0,-826.0,264.0,836.0],"p3001":[-127.0,-826.0,268.0,836.0],"p3010":[-123.0,-826.0,339.0,836.0],"p3011":[-127.0,-826.0,343.0,836.0],"p3020":[-123.0,-826.0,379.0,836.0],"p3021":[-127.0,-826.0,383.0,836.0],"p3030":[-123.0,-826.0,429.0,836.0],"p3031":[-127.0,-826.0,433.0,836.0],"p3040":[-133.0,-826.0,383.0,836.0],"p3041":[-133.0,-826.0,383.0,836.0],"p3100":[-123.0,-826.0,264.0,836.0],"p3101":[-127.0,-826.0,268.0,836.0],"p3110":[-123.0,-826.0,339.0,836.0],"p3111":[-127.0,-826.0,343.0,836.0],"p3120":[-123.0,-826.0,379.0,836.0],"p3121":[-127.0,-826.0,383.0,836.0],"p3130":[-123.0,-826.0,429.0,836.0],"p3131":[-127.0,-826.0,433.0,836.0],"p3140":[-133.0,-826.0,383.0,836.0],"p3141":[-133.0,-826.0,383.0,836.0],"p3200":[-123.0,-826.0,264.0,836.0],"p3201":[-127.0,-826.0,268.0,836.0],"p3210":[-123.0,-826.0,339.0,836.0],"p3211":[-127.0,-826.0,343.0,836.0],"p3220":[-123.0,-826.0,379.0,836.0],"p3221":[-127.0,-826.0,383.0,836.0],"p3230":[-123.0,-826.0,429.0,836.0],"p3231":[-127.0,-826.0,433.0,836.0],"p3240":[-133.0,-826.0,383.0,836.0],"p3241":[-133.0,-826.0,383.0,836.0],"p3300":[-123.0,-826.0,264.0,836.0],"p3301":[-127.0,-826.0,268.0,836.0],"p3310":[-123.0,-826.0,339.0,836.0],"p3311":[-127.0,-826.0,343.0,836.0],"p3320":[-123.0,-826.0,379.0,836.0],"p3321":[-127.0,-826.0,383.0,836.0],"p3330":[-123.0,-826.0,429.0,836.0],"p3331":[-127.0,-826.0,433.0,836.0],"p3340":[-133.0,-826.0,383.0,836.0],"p3341":[-133.0,-826.0,383.0,836.0],"p3400":[-123.0,-826.0,264.0,836.0],"p3401":[-127.0,-826.0,268.0,836.0],"p3410":[-123.0,-826.0,339.0,836.0],"p3411":[-127.0,-826.0,343.0,836.0],"p3420":[-123.0,-826.0,379.0,836.0],"p3421":[-127.0,-826.0,383.0,836.0],"p3430":[-123.0,-826.0,429.0,836.0],"p3431":[-127.0,-826.0,433.0,836.0],"p3440":[-133.0,-826.0,383.0,836.0],"p3441":[-133.0,-826.0,383.0,836.0],"p3500":[-123.0,-826.0,264.0,836.0],"p3501":[-127.0,-826.0,268.0,836.0],"p3510":[-123.0,-826.0,339.0,836.0],"p3511":[-127.0,-826.0,343.0,836.0],"p3520":[-123.0,-826.0,379.0,836.0],"p3521":[-127.0,-826.0,383.0,836.0],"p3530":[-123.0,-826.0,429.0,836.0],"p3531":[-127.0,-826.0,433.0,836.0],"p3540":[-133.0,-826.0,383.0,836.0],"p3541":[-133.0,-826.0,383.0,836.0],"neide":[-123.0,-742.0,244.0,752.0],"neide_n":[-48.8,-863.1,102.5,179.4],"neide_f":[-48.8,-863.1,102.5,179.4],"neide_m":[-48.8,-863.1,102.5,179.4],"neide_b":[-48.8,-863.1,102.5,179.4],"neide_t":[-48.8,-863.1,102.5,179.4],"menino":[-123.0,-742.0,264.0,752.0],"menino_n":[-76.2,-878.1,163.8,195.0],"menino_f":[-76.2,-878.1,163.8,195.0],"menino_m":[-76.2,-878.1,163.8,195.0],"menino_b":[-76.2,-878.1,163.8,195.0],"menino_t":[-76.2,-878.1,163.8,195.0],"tiao":[-141.0,-742.0,284.0,752.0],"tiao_n":[-50.6,-853.8,147.5,176.9],"tiao_f":[-50.6,-853.8,147.5,176.9],"tiao_m":[-50.6,-853.8,147.5,176.9],"tiao_b":[-50.6,-853.8,147.5,176.9],"tiao_t":[-50.6,-853.8,147.5,176.9],"irma":[-127.0,-826.0,268.0,836.0],"irma_n":[-48.8,-840.6,105.6,156.9],"irma_f":[-48.8,-840.6,105.6,156.9],"irma_m":[-48.8,-840.6,105.6,156.9],"irma_b":[-48.8,-840.6,105.6,156.9],"irma_t":[-48.8,-840.6,105.6,156.9],"bia":[-123.0,-786.0,264.0,796.0],"bia_n":[-48.8,-840.6,105.6,156.9],"bia_f":[-48.8,-840.6,105.6,156.9],"bia_m":[-48.8,-840.6,105.6,156.9],"bia_b":[-48.8,-840.6,105.6,156.9],"bia_t":[-48.8,-840.6,105.6,156.9],"velho":[-141.0,-742.0,284.0,752.0],"velho_n":[-96.2,-866.2,210.0,189.4],"velho_f":[-96.2,-866.2,210.0,189.4],"velho_m":[-96.2,-866.2,210.0,189.4],"velho_b":[-96.2,-866.2,210.0,189.4],"velho_t":[-96.2,-866.2,210.0,189.4],"helena":[-123.0,-742.0,264.0,752.0],"helena_n":[-48.8,-863.1,102.5,179.4],"helena_f":[-48.8,-863.1,102.5,179.4],"helena_m":[-48.8,-863.1,102.5,179.4],"helena_b":[-48.8,-863.1,102.5,179.4],"helena_t":[-48.8,-863.1,102.5,179.4],"padre":[-141.0,-742.0,284.0,752.0],"padre_n":[-50.6,-845.6,117.5,168.8],"padre_f":[-50.6,-845.6,117.5,168.8],"padre_m":[-50.6,-845.6,117.5,168.8],"padre_b":[-50.6,-845.6,117.5,168.8],"padre_t":[-50.6,-845.6,117.5,168.8],"soldado":[-147.0,-742.0,397.0,752.0],"soldado_n":[-50.6,-853.1,148.1,176.2],"soldado_f":[-50.6,-853.1,148.1,176.2],"soldado_m":[-50.6,-853.1,148.1,176.2],"soldado_b":[-50.6,-853.1,148.1,176.2],"soldado_t":[-50.6,-853.1,148.1,176.2],"clara":[-127.0,-791.0,268.0,801.0],"clara_n":[-60.0,-848.1,127.5,162.5],"clara_f":[-60.0,-848.1,127.5,162.5],"clara_m":[-60.0,-848.1,127.5,162.5],"clara_b":[-60.0,-848.1,127.5,162.5],"clara_t":[-60.0,-848.1,127.5,162.5],"bandA":[-147.0,-742.0,397.0,752.0],"bandA_n":[-50.6,-846.2,116.2,181.9],"bandA_f":[-50.6,-846.2,116.2,181.9],"bandA_m":[-50.6,-846.2,116.2,181.9],"bandA_b":[-50.6,-846.2,116.2,181.9],"bandA_t":[-50.6,-846.2,116.2,181.9],"bandB":[-141.0,-753.0,397.0,763.0],"bandB_n":[-50.6,-828.8,107.5,151.9],"bandB_f":[-50.6,-828.8,107.5,151.9],"bandB_m":[-50.6,-828.8,107.5,151.9],"bandB_b":[-50.6,-828.8,107.5,151.9],"bandB_t":[-50.6,-828.8,107.5,151.9],"bandC":[-123.0,-786.0,264.0,796.0],"bandC_n":[-48.8,-840.6,105.6,173.1],"bandC_f":[-48.8,-840.6,105.6,173.1],"bandC_m":[-48.8,-840.6,105.6,173.1],"bandC_b":[-48.8,-840.6,105.6,173.1],"bandC_t":[-48.8,-840.6,105.6,173.1],"oco0":[-201.3,-875.7,435.7,886.1],"oco1":[-201.3,-884.3,435.7,894.8],"oco2":[-201.3,-880.0,435.7,890.4],"oco3":[-201.3,-884.3,435.7,894.8],"cao1":[-171.5,-330.8,378.5,340.0],"cao0":[-208.3,-353.3,450.0,362.5],"v1":[-141.0,-85.7,282.0,98.7],"v2":[-141.0,-110.3,282.0,123.3],"v3":[-148.3,-140.3,294.7,153.3],"v4":[-152.3,-144.3,322.7,157.3],"som":[-131.0,-170.3,262.0,183.3],"caminhao":[-133.7,-121.0,270.3,130.3],"carroca":[-67.3,-146.3,134.7,150.7],"sucata":[-36.3,-54.3,82.7,56.7],"lata0":[-2.0,-32.0,25.0,34.0],"lata1":[-2.0,-32.0,25.0,34.0],"lata2":[-2.0,-32.0,25.0,34.0],"lata3":[-2.0,-32.0,25.0,34.0],"garrafa":[-2.0,-48.0,21.0,50.0],"kit":[-2.0,-31.0,38.0,33.0],"bala":[-2.0,-25.0,36.0,27.0],"galao":[-2.0,-56.0,34.0,58.0],"tabua":[-2.0,-2.0,144.0,21.0],"horta":[-2.0,-48.6,100.0,50.6],"filtro":[2.0,-66.0,44.0,68.0],"radio":[-2.0,-58.2,64.2,60.2],"foto":[-2.0,-36.0,50.0,38.0],"fruta":[-2.0,-28.2,40.0,30.2]};
 function g(x,y,s,c){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+c+'</g>'}
 function r(x,y,w,h,f,e){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+(e||'')+'/>'}
 function p(d,f,e){return '<path d="'+d+'" fill="'+f+'" '+(e||'')+'/>'}
@@ -328,6 +557,15 @@ mapa:p('M2 5 l6 -3 8 3 6 -3 v17 l-6 3 -8 -3 -6 3Z','#e2d3b0')+ln('M8 2 v17 M16 5
 function ic(k){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||'')+'</svg>'}
 
 
+IC.papo=p('M2 4 h20 v12 h-10 l-6 6 v-6 h-4Z','#e2d3b0')+ln('M6 8 h12 M6 12 h8','#5b4632',1.8);
+IC.mis=p('M4 2 h14 v20 h-14Z','#e2d3b0')+ln('M7 7 l1.5 1.5 l2.5 -3 M7 14 l1.5 1.5 l2.5 -3','#4f7a35',1.8)+ln('M13 7 h3 M13 14 h3','#5b4632',1.8);
+IC.mais=c(5,12,2.4,'#f3ead7')+c(12,12,2.4,'#f3ead7')+c(19,12,2.4,'#f3ead7');
+IC.roupa=p('M8 2 L2 6 L4 11 L7 10 V22 H17 V10 L20 11 L22 6 L16 2 Q12 6 8 2Z','#7d3226');
+IC.dormir=IC.desc;IC.desc=p('M3 11 h7 v-3 h11 v11 h-2 v-3 h-14 v3 h-2Z','#7cc3cf');
+IC.golpe=p('M4 20 L14 8 L17 3 L21 7 L16 10 L6 22Z','#c9d2cb')+ln('M3 14 l7 7','#8a5630',3);
+IC.tiro=p('M2 8 h19 v5 h-10 l-2 8 h-5 l1 -8 h-3Z','#8b9894');
+IC.esq=ln('M4 18 Q4 6 14 6 M10 2 L15 6 L10 10','#7cc3cf',2.8)+c(17,17,3,'#f3ead7');
+IC.foge=ln('M3 12 H18 M12 6 L18 12 L12 18','#e8c050',3);
 var pronto={};
 function url(n){return 'a/'+n+'.webp'}
 function carrega(l,fim,passo){l=l.filter(function(n,i){return !pronto[n]&&l.indexOf(n)==i});var f=l.length,t=f,ok=0;if(!f){fim();return}
@@ -335,121 +573,201 @@ function carrega(l,fim,passo){l=l.filter(function(n,i){return !pronto[n]&&l.inde
  l.forEach(function(n){var i=new Image();i.onload=i.onerror=um(n);i.src=url(n)});setTimeout(function(){if(!ok){ok=1;fim()}},9000)}
 
 /* ===== CENA ===== */
-var usadas,atores;
-function img(n,cls,x,y,k){usadas.push(n);var m=M[n];k=k||1;return '<img src="'+url(n)+'" alt="" class="'+(cls||'')+'" style="left:'+((x||0)+m[0]*k)+'px;top:'+((y||0)+m[1]*k)+'px;width:'+m[2]*k+'px;height:'+m[3]*k+'px">'}
-/* corpo + cabeça; f=-1 vira para a esquerda */
-function ator(id,corpo,cab,x,y,s,f,cls,fala){atores[id]={x:x,y:y-s*745};var o='<div class="so" style="left:'+(x-150*s)+'px;top:'+(y-15)+'px;width:'+300*s+'px"></div><div class="p '+(cls||'')+'" data-a="'+id+'" style="left:'+x+'px;top:'+y+'px;transform:scale('+(f==-1?-s:s)+','+s+')">'+img(corpo);if(cab)o+=img(cab,'bn');if(fala)o+='<span class="bf" style="display:none">'+img(fala)+'</span>';return o+'</div>'}
-function npc(k,x,y,s,f,m,cls){return ator(k,k,k+(m?'_m':'_n'),x,y,s,f,cls,k+'_f')}
-function heroi(x,y,s,f,o){o=o||{};var d=S.hp<55,fr=S.hp<35||S.fome<30||S.sede<30,e=o.medo?(d?'e':'m'):d?'d':fr?'r':'n';return ator('heroi','h'+S.casa+(o.limpo?0:S.arma)+(o.casa?1:0),'H'+S.casa+e,x,y,s,f)}
-function oco(i,x,y,s,f){return ator('oco'+i,'oco'+i%4,'',x,y,s,f)}
-function cao(x,y,s,sent){atores.cao={x:x+60*s,y:y-280*s};return '<div class="so" style="left:'+(x-130*s)+'px;top:'+(y-13)+'px;width:'+280*s+'px"></div><div class="p" style="left:'+x+'px;top:'+y+'px;transform:scale('+s+')">'+img('cao'+(sent?1:0))+'</div>'}
-function coisa(n,x,y,s){return '<div class="p" style="left:'+x+'px;top:'+y+'px;transform:scale('+s+')">'+img(n)+'</div>'}
+var usadas,atores,CAM={x:400,y:150,z:1.04},entram=0;
+function img(n,cls,x,y,k){usadas.push(n);var m=M[n];k=k||1;return '<img src="'+url(n)+'" alt="" class="'+(cls||'')+'" style="left:'+((x||0)+m[0]*k).toFixed(1)+'px;top:'+((y||0)+m[1]*k).toFixed(1)+'px;width:'+(m[2]*k).toFixed(1)+'px;height:'+(m[3]*k).toFixed(1)+'px">'}
+function img0(n){usadas.push(n);return '<img class="bg" src="'+url(n)+'" alt="">'}
+/* corpo + cabeça + boca aberta + olhos fechados; f=-1 olha para a esquerda */
+function ator(id,corpo,cab,x,y,s,f,o){o=o||{};atores[id]={x:x,y:y-s*745};var d=((x*7+y*3)%40)/10,h='<div class="so" style="left:'+(x-150*s)+'px;top:'+(y-15)+'px;width:'+300*s+'px"></div><div class="p" data-a="'+id+'" style="left:'+x+'px;top:'+y+'px;transform:scale('+(f==-1?-s:s)+','+s+')"><div class="an '+(o.oco?'oc':'re')+(o.entra?' en':'')+'" style="animation-delay:'+(o.entra?'0s,':'')+'-'+d+'s">'+img(corpo);
+ if(cab)h+='<span class="cb" style="animation-delay:-'+d+'s">'+img(cab,'bn')+(o.fala?img(o.fala,'bf'):'')+(o.pisca?img(o.pisca,'bb'):'')+'</span>';return h+'</div></div>'}
+function npc(k,x,y,s,f,m,o){o=o||{};if(k=='clara')s*=.8;return ator(k,k,k+(m===2?'_t':m?'_m':'_n'),x,y,s,f,{fala:k+'_f',pisca:k+'_b',entra:o.entra})}
+function heroi(x,y,s,f,o){o=o||{};var d=S.hp<55,fr=S.hp<35||S.fome<30||S.sede<30,e=o.medo?(d?'e':'m'):d?'d':fr?'r':'n',b='P'+S.per+S.ac;if(fem())s*=.96;return ator('heroi','p'+S.per+S.roupa+(o.limpo?0:S.arma)+(o.casa?0:1),b+e,x,y,s,f,{fala:b+'f',pisca:b+'b'})}
+function oco(i,x,y,s,f,id,en){return ator(id||'oco'+i,'oco'+i%4,'',x,y,s,f,{oco:1,entra:en})}
+function cao(x,y,s,sent){return '<div class="so" style="left:'+(x-130*s)+'px;top:'+(y-13)+'px;width:'+280*s+'px"></div><div class="p" style="left:'+x+'px;top:'+y+'px;transform:scale('+s+')"><div class="an ca">'+img('cao'+(sent?1:0))+'</div></div>'}
+function coisa(n,x,y,s,cl){return '<div class="p" style="left:'+x+'px;top:'+y+'px;transform:scale('+s+')"><div class="'+(cl||'')+'">'+img(n)+'</div></div>'}
 function recorta(x,y,w,h,html){return '<div class="clip" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px"><div class="p" style="left:'+-x+'px;top:'+-y+'px">'+html+'</div></div>'}
 function tab(x,y,k,a){return '<div class="p" style="left:'+x+'px;top:'+y+'px;transform:rotate('+a+'deg) scale('+k+',1)">'+img('tabua')+'</div>'}
-function gente(k,x,y,s,f,m){var o='';if(k=='neide')o+=npc('neide',x,y,s,f,m)+npc('menino',x+(f==-1?-74:74)*s/.5,y+6,s*.68,f,1);else o+=npc(k,x,y,s,f,m);return o}
-function prateleira(){var o='',i,X=322,n;function lin(q,y,lar,pas,f){for(var i=0;i<Math.min(q,Math.floor(lar/pas));i++)o+=f(i,322+i*pas,y)}
+function luz(x,y,w,h,cl){return '<div class="luz '+(cl||'')+'" style="left:'+(x-w)+'px;top:'+(y-h)+'px;width:'+2*w+'px;height:'+2*h+'px"></div>'}
+function gente(k,x,y,s,f,m,o){if(k=='neide')return npc('neide',x,y,s,f,m,o)+npc('menino',x+(f==-1?-74:74)*s/.5,y+6,s*.68,f,1,o);return npc(k,x,y,s,f,m,o)}
+function prateleira(){var o='',i,X=322;function lin(q,y,lar,pas,f){for(var i=0;i<Math.min(q,Math.floor(lar/pas));i++)o+=f(i,322+i*pas,y)}
  lin(S.food-7,103,172,24,function(i,x,y){return img('lata'+(i+2)%4,'',x+4,y)});lin(S.food,134,172,24,function(i,x,y){return img('lata'+i%4,'',x,y)});lin(S.water,198,172,22,function(i,x,y){return img('garrafa','',x,y)});
  for(i=0;i<Math.min(2,S.med);i++){o+=img('kit','',X,262);X+=38}if(S.ammo){o+=img('bala','',X,262);X+=38}if(S.fresh&&X<466)o+=img('fruta','',X,262);return o}
-var LUGG=[[590,548,.52,-1],[708,556,.54,-1],[96,556,.53,1],[494,520,.45,-1],[650,512,.43,-1]];
-function interior(q){var o=img0(q.noite?'noite'+S.casa:'casa'+S.casa),n=q.n||0,d=S.def,i;
+var LUGG=[[590,548,.52,-1],[708,556,.54,-1],[96,556,.53,1],[494,520,.45,-1],[650,512,.43,-1],[30,526,.46,1]];
+function interior(q){var o=img0(q.noite?'noite'+S.casa:'casa'+S.casa),n=q.n||0,d=S.def,i,L=S.casa==3?300:400;
+ if(S.chuva||q.chuva)o+='<div class="jch" style="left:112px;top:96px;width:140px;height:130px"></div>';
  if(n){o+=recorta(112,96,140,130,'<div style="position:absolute;left:112px;top:96px;width:140px;height:130px;background:#0a1a1c"></div>'+oco(0,184,470,.44,1));if(n>1)o+=recorta(616,150,104,242,'<div style="position:absolute;left:616px;top:150px;width:104px;height:242px;background:#0a1614"></div>'+oco(1,668,470,.37,-1));}
  if(d>1)o+=tab(96,122,1.22,-4);if(d>3)o+=tab(98,182,1.2,5);if(d>0||n>1)o+=tab(598,222,1,-7);if(d>2)o+=tab(598,286,1,6);if(d>4)o+=tab(598,334,1,-3);
- o+=prateleira();if(S.scrap>5)o+=coisa('sucata',60,470,1.1);for(i=0;i<Math.min(3,Math.ceil(S.fuel/3));i++)o+=img('galao','',748-i*36,446+i*8,1);
- var l=S.grupo.slice(0,5).map(function(k,i){return {y:LUGG[i][1],h:gente(k,LUGG[i][0],LUGG[i][1],LUGG[i][2],LUGG[i][3],n>0)}}).sort(function(a,b){return a.y-b.y});o+=l.map(function(a){return a.h}).join('');
- o+=heroi(248,562,.57,1,{casa:1,medo:n>0});if(S.dog)o+=cao(430,492,.7,!n);return o}
-function img0(n){usadas.push(n);return '<img class="bg" src="'+url(n)+'" alt="">'}
-var CAM={x:400,y:150,z:1.04};
-function cena(q){usadas=[];atores={};CAM={x:400,y:150,z:1.04};var s=q.s||'casa',n=q.n||0,id=q.id||'',v=S.carro,o='',i,medo=n>0;
+ o+=prateleira();if(S.up.filtro)o+=img('filtro','',474,400,1);if(S.up.horta)o+=img('horta','',286,404,1);if(S.mis.irma=='feita')o+=img('foto','',540,140,1);if(S.scrap>5)o+=coisa('sucata',60,470,1.1);for(i=0;i<Math.min(3,Math.ceil(S.fuel/3));i++)o+=img('galao','',748-i*36,446+i*8,1);
+ o+=luz(L,120,170,200,q.noite?'fraca':'');if(S.casa==2)o+=luz(154,372,110,80,'fogo');
+ if(q.id=='criar')return o+heroi(400,640,.74,1,{casa:1});
+ var f=q.fala&&tem(q.fala)?q.fala:'',l=S.grupo.filter(function(k){return k!=f}).slice(0,6).map(function(k,i){var a=LUGG[i+(f?1:0)]||LUGG[5];return {y:a[1],h:gente(k,a[0],a[1],a[2],a[3],n>0)}}).sort(function(a,b){return a.y-b.y});o+=l.map(function(a){return a.h}).join('');
+ if(f)o+=gente(f,512,570,.58,-1,q.triste?2:0);
+ o+=heroi(248,562,.57,1,{casa:1,medo:n>0||q.medo});if(S.dog)o+=cao(f?392:430,492,.7,!n);return o}
+var ABERTO={rua:1,posto:1,ferro:1,mata:1,estrada:1,ponte:1,represa:1};
+function cena(q){usadas=[];atores={};CAM={x:400,y:150,z:1.04};var s=q.s||'casa',n=q.n||0,id=q.id||'',v=S.carro,o='',i,medo=n>0,e={entra:1};
  if(s=='casa')return interior(q);
- o=img0(s=='rua'&&q.noite?'ruan':s);
- if(s=='radio'){o+=recorta(0,0,800,419,heroi(222,612,.62,1,{limpo:1,casa:1}));atores.radio={x:520,y:300};return o}
- if(s=='porta'){if(n)o+=recorta(308,60,224,362,oco(3,420,440,.44,1));
+ o=img0(s=='rua'&&q.noite?'ruan':s);if(s=='igreja')o+=luz(400,240,170,200);if(s=='delegacia')o+=luz(400,150,190,210,'fraca');if(s=='lab')o+=luz(620,230,130,190,'verde')+luz(94,230,120,180,'verde');
+ if(id=='tit')CAM.y=205;if(id=='luta'&&S.L&&S.view.t=='luta'){var L=S.L;if(L.n>1)o+=oco(L.i+1,706,520,.46,-1);if(S.dog)o+=cao(120,520,.6);if(S.grupo.length&&S.grupo[0]!='clara')o+=npc(S.grupo[0],96,540,.5,1,1);return o+oco(L.i,548,576,.6,-1,'alvo',1)+heroi(270,572,.58,1,{medo:0})}
+ if(s=='radio'){o+=luz(520,330,190,150)+recorta(0,0,800,419,heroi(222,612,.62,1,{limpo:1,casa:1}));atores.radio={x:520,y:300};return o}
+ if(s=='porta'){if(id=='pro2')o+=recorta(308,60,224,362,'<div style="filter:brightness(.42)">'+oco(2,420,436,.42,1,'jorge')+'</div>');else if(n)o+=recorta(308,60,224,362,oco(3,420,440,.44,1,'',1));
   if(id=='porta')o+=recorta(300,40,240,386,npc('neide',392,430,.415,1)+npc('menino',476,430,.3,1,1));
-  if(id=='ladrao')o+=npc('bandA',372,440,.46,1)+npc('bandB',482,452,.48,1);
+  if(id=='ladrao')o+=npc('bandA',372,440,.46,1,0,e)+npc('bandB',482,452,.48,1,0,e);
   if(id=='troca')o+=recorta(300,40,240,386,coisa('carroca',492,422,.9)+npc('velho',404,430,.4,1));
-  if(id=='raimundo')o+=recorta(300,40,240,386,npc('velho',420,430,.4,1));
-  if(id=='irma')o+=recorta(308,60,224,362,'<div style="filter:brightness(.13)">'+ator('irma','irma','irma_n',420,430,.4,1)+'</div><i style="position:absolute;left:408px;top:131px;width:6px;height:6px;border-radius:3px;background:#f0743c"></i><i style="position:absolute;left:426px;top:131px;width:6px;height:6px;border-radius:3px;background:#f0743c"></i>');
-  o+=heroi(664,570,.57,-1,{casa:1,medo:medo||id=='irma'||id=='ladrao'});if(S.dog)o+=cao(150,512,.55,1);return o}
- if(s=='ponte'){CAM.y=230;for(i=0;i<5;i++)o+=oco(i,458+i*76,500+(i%2)*8,.38,-1);return o+(v?coisa('v'+v,150,480,1.05):'')+heroi(322,540,.44,1,{medo:1})}
- if(s=='lab'){return o+npc('helena',548,566,.56,-1)+heroi(236,570,.57,1)}
- if(id=='bia'){CAM.y=150;return o+recorta(176,254,92,82,npc('bia',224,508,.29,1,1))+oco(2,404,520,.46,-1)+heroi(612,566,.57,-1,{medo:1})+(S.dog?cao(480,512,.5):'')}
- if(id=='crianca'){o+=recorta(290,0,220,156,npc('tiao',412,226,.26,1,1))}
- if(id=='caminhao')o+=coisa('caminhao',590,404,1.35);if(id=='moto')o+=coisa('v2',548,410,1.35);if(id=='carrosom')o+=coisa('som',600,440,1.05);if(id=='cao'){o+=cao(500,520,.74,1)}
- if((s=='estrada'&&/^v\d/.test(id)||s=='estrada'&&!id&&v>1)&&v)o+=coisa('v'+v,170,420,1.1);
- if(q.ir&&v)o+=coisa('v'+v,560,424,1.1);
- if(id=='bando')o+=npc('bandC',416,522,.46,-1)+npc('bandB',686,548,.53,-1)+npc('bandA',556,572,.58,-1);
- if(n>2)o+=oco(2,452,512,.43,-1);if(n>1)o+=oco(1,694,552,.52,-1);
- if(q.quem)o+=gente(q.quem,540,562,.56,-1);else if(!n&&!id&&!q.ir)S.grupo.slice(0,2).forEach(function(k,i){o+=gente(k,i?700:560,i?560:546,i?.54:.5,-1)});
- var hx=/^v\d/.test(id)&&v?372:238;if(n)o+=oco(0,572,574,.58,-1);
+  if(id=='raimundo')o+=recorta(300,40,240,386,npc('velho',420,430,.4,1,2));
+  if(id=='irma')o+=recorta(308,60,224,362,'<div style="filter:brightness(.13)">'+ator('irma','irma','irma_n',420,430,.4,1)+'</div><i class="ol" style="left:408px;top:131px"></i><i class="ol" style="left:426px;top:131px"></i>');
+  o+=heroi(664,570,.57,-1,{casa:1,limpo:id=='pro2',medo:medo||id=='irma'||id=='ladrao'});if(S.dog)o+=cao(150,512,.55,1);return o}
+ if(s=='ponte'){CAM.y=230;for(i=0;i<5;i++)o+=oco(i,458+i*76,500+(i%2)*8,.38,-1);return o+(v?coisa('v'+v,150,480,1.05,'mo'):'')+heroi(322,540,.44,1,{medo:1})}
+ if(s=='lab')return o+npc('helena',548,566,.56,-1)+heroi(236,570,.57,1);
+ if(id=='bia')return o+recorta(176,254,92,82,npc('bia',224,508,.29,1,1))+oco(2,404,520,.46,-1)+heroi(612,566,.57,-1,{medo:1})+(S.dog?cao(480,512,.5):'');
+ if(id=='crianca')o+=recorta(290,0,220,156,npc('tiao',412,226,.26,1,1));
+ if(id=='caminhao')o+=coisa('caminhao',590,404,1.35);if(id=='moto')o+=coisa('v2',548,410,1.35);if(id=='mb_bia')o+=coisa('v2',640,430,1.1);if(id=='carrosom')o+=coisa('som',600,440,1.05,'mo');if(id=='cao')o+=cao(500,520,.74,1);
+ if(s=='estrada'&&(/^v\d/.test(id)||!id&&v>1)&&v)o+=coisa('v'+v,170,420,1.1,'mo');
+ if(q.ir&&v)o+=coisa('v'+v,560,424,1.1,'mo');
+ if(id=='bando')o+=npc('bandC',416,522,.46,-1,0,e)+npc('bandB',686,548,.53,-1,0,e)+npc('bandA',556,572,.58,-1,0,e);
+ if(id=='troca2')o+=npc('bandC',430,500,.42,1)+npc('neide',690,540,.5,-1);
+ if(id=='padre'||id=='soldado'||id=='clara'&&s=='escola')o+=npc(id,560,566,.57,-1,id=='clara'?1:0,e);
+ if(id=='v3b'){CAM.y=205;o+='<div style="position:absolute;left:0;top:0;width:800px;height:520px;background:linear-gradient(rgba(6,14,34,.86),rgba(8,20,36,.62))"></div><div class="fg" style="left:424px;top:332px"></div>'+luz(437,350,260,190,'fogo');S.grupo.slice(0,4).forEach(function(k,i){o+=gente(k,[600,712,120,520][i],[556,566,560,512][i],[.53,.55,.52,.43][i],i==2?1:-1)});return o+heroi(270,568,.57,1)+(S.dog?cao(400,512,.55,1):'')}
+ if(n>2)o+=oco(2,452,512,.43,-1,'',1);if(n>1)o+=oco(1,694,552,.52,-1,'',1);
+ var mb=/^mb_/.test(id)?id.slice(3):'';
+ if(q.quem||mb)o+=gente(q.quem||mb,mb&&n?420:540,mb&&n?540:562,mb&&n?.5:.56,mb&&n?1:-1,0,e);else if(!n&&!id&&!q.ir)S.grupo.slice(0,2).forEach(function(k,i){o+=gente(k,i?700:560,i?560:546,i?.54:.5,-1)});
+ var hx=/^v\d/.test(id)&&v?372:238;if(n)o+=oco(0,mb?680:572,574,.58,-1,'',1);
  o+=heroi(hx,566,.57,1,{medo:medo});if(S.dog)o+=cao(hx+110,518,.55);return o}
 
+/* ===== SOM: tudo gerado na hora, sem arquivo ===== */
+var CFG={som:1,tempo:1,vel:1};try{var cf=JSON.parse(localStorage.getItem('osilencio-cfg'));for(var kk in cf)CFG[kk]=cf[kk]}catch(e){}
+var AC,mestre,rui,amb={},notaT=0;
+function ligaSom(){if(AC||!CFG.som)return;var A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{AC=new A();mestre=AC.createGain();mestre.gain.value=.9;mestre.connect(AC.destination);rui=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);var d=rui.getChannelData(0),i;for(i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ function lac(t,f,q){var s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rui;s.loop=true;b.type=t;b.frequency.value=f;b.Q.value=q||.7;g.gain.value=0;s.connect(b);b.connect(g);g.connect(mestre);s.start();return g}
+ amb.vento=lac('lowpass',260);amb.chuva=lac('highpass',1500);amb.est=lac('bandpass',2300,1.6);amb.fogo=lac('bandpass',700,.5);
+ var dr=AC.createGain(),lp=AC.createBiquadFilter();dr.gain.value=0;lp.type='lowpass';lp.frequency.value=190;[55,55.4,82.6].forEach(function(f){var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start()});lp.connect(dr);dr.connect(mestre);amb.drone=dr;
+ var te=AC.createGain(),l2=AC.createBiquadFilter();te.gain.value=0;l2.type='lowpass';l2.frequency.value=700;[116.5,123.5,174.6].forEach(function(f){var o=AC.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(l2);o.start()});l2.connect(te);te.connect(mestre);amb.tenso=te;ambiente();nota()}catch(e){AC=null}}
+function nivel(k,v){if(AC&&amb[k])amb[k].gain.setTargetAtTime(CFG.som?v:0,AC.currentTime,.8)}
+var ultQ={};
+function ambiente(q){if(q)ultQ=q;q=ultQ;if(!AC)return;var s=q.s||'casa',ab=ABERTO[s];nivel('vento',ab?.11:.035);nivel('chuva',S.chuva?(ab?.05:.014):0);nivel('est',s=='radio'?.03:0);nivel('fogo',q.id=='v3b'||s=='casa'&&S.casa==2?.02:0);nivel('drone',.045);nivel('tenso',(q.n||S.view.t=='luta')?.035:0)}
+function nota(){clearTimeout(notaT);notaT=setTimeout(nota,2200+Math.random()*2600);if(!AC||!CFG.som||document.hidden||ultQ.n||S.view.t=='luta')return;var e=[110,130.8,146.8,164.8,196,220,261.6,293.7],f=e[Math.floor(Math.random()*8)];corda(f,.06);if(Math.random()<.45)setTimeout(function(){corda(f*[1.5,1.2,2][Math.floor(Math.random()*3)],.04)},320+Math.random()*300)}
+function corda(f,v){if(!AC)return;var o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),b=AC.createBiquadFilter(),t=AC.currentTime;o.type='triangle';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f*1.003;b.type='lowpass';b.frequency.setValueAtTime(1800,t);b.frequency.exponentialRampToValueAtTime(240,t+1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+2.6);o.connect(b);o2.connect(b);b.connect(g);g.connect(mestre);o.start();o2.start();o.stop(t+2.7);o2.stop(t+2.7)}
+function sopro(tp,f1,f2,v,d,at){if(!AC||!CFG.som)return;var t=AC.currentTime+(at||0),s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=rui;b.type=tp;b.frequency.setValueAtTime(f1,t);b.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(g);g.connect(mestre);s.start(t,Math.random());s.stop(t+d+.05)}
+function tom2(ty,f1,f2,v,d,at){if(!AC||!CFG.som)return;var t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(mestre);o.start(t);o.stop(t+d+.05)}
+var SOM={clique:function(){sopro('bandpass',1800,900,.12,.05)},letra:function(){sopro('bandpass',2600+Math.random()*900,2200,.022,.022)},golpe:function(){sopro('lowpass',1400,160,.5,.16);tom2('sine',130,44,.5,.2)},vento:function(){sopro('bandpass',500,1700,.16,.18)},tiro:function(){sopro('lowpass',7000,240,.95,.5);tom2('sine',170,38,.7,.3)},morde:function(){sopro('bandpass',1100,300,.4,.24);tom2('sawtooth',120,62,.16,.4)},grunhe:function(){tom2('sawtooth',74,52,.09,.9);sopro('bandpass',420,260,.1,.8)},cai:function(){tom2('sine',84,34,.55,.34);sopro('lowpass',600,120,.35,.3)},porta:function(){[0,.28,.56].forEach(function(a){tom2('sine',150,60,.5,.13,a);sopro('lowpass',700,200,.22,.09,a)})},ganho:function(){tom2('triangle',392,392,.09,.3);tom2('triangle',587,587,.09,.5,.12)},perda:function(){tom2('triangle',220,147,.1,.6)},missao:function(){[330,392,494,659].forEach(function(f,i){tom2('triangle',f,f,.08,.6,i*.11)})},trovao:function(){sopro('lowpass',260,50,.7,2.2)},peito:function(){tom2('sine',62,40,.5,.14);tom2('sine',58,38,.4,.14,.2)}};
+function som(k){if(AC&&CFG.som)try{SOM[k]()}catch(e){}}
+
+/* ===== CLIMA: partículas na frente da cena ===== */
+var part=[],tipoC='',cv,cx,frame=0,raio=0,calmo=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function clima(q){if(!cv)return;var s=q.s||'casa',ab=ABERTO[s],t=S.chuva&&ab?'chuva':s=='mata'||s=='lab'||s=='rua'||s=='posto'?'esporo':s=='estrada'||s=='ponte'||s=='ferro'?'areia':s=='igreja'||q.id=='v3b'?'brasa':'po';if(q.id=='poeira')t='areia2';if(t==tipoC&&part.length)return;tipoC=t;var n={chuva:90,esporo:26,areia:26,areia2:120,brasa:24,po:22}[t];part=[];for(var i=0;i<n;i++)part.push({x:Math.random(),y:Math.random(),v:.5+Math.random(),f:Math.random()*6.3})}
+function pinta(){if(!calmo)requestAnimationFrame(pinta);frame++;if(frame%2||document.hidden||!part.length)return;var W=cv.width,H=cv.height,t=frame/60;cx.clearRect(0,0,W,H);
+ for(var i=0;i<part.length;i++){var a=part[i];
+  if(tipoC=='chuva'){a.y+=.05*a.v;a.x-=.008*a.v;if(a.y>1){a.y=-.05;a.x=Math.random()*1.1}cx.strokeStyle='rgba(190,215,215,'+.28*a.v+')';cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x*W,a.y*H);cx.lineTo(a.x*W-4,a.y*H+17*a.v);cx.stroke()}
+  else if(tipoC=='areia'||tipoC=='areia2'){a.x+=(tipoC=='areia'?.0035:.014)*a.v;if(a.x>1.05){a.x=-.05;a.y=Math.random()}cx.fillStyle='rgba(240,190,130,'+(tipoC=='areia'?.3:.45)*a.v+')';cx.fillRect(a.x*W,(a.y+Math.sin(t+a.f)*.012)*H,tipoC=='areia'?3:9*a.v,1.4)}
+  else{var su=tipoC=='brasa'?-.0026:-.0007;a.y+=su*a.v;a.x+=Math.sin(t*.6+a.f)*.0006;if(a.y<-.03){a.y=1.03;a.x=Math.random()}var al=.25+.35*Math.abs(Math.sin(t*.8+a.f));cx.fillStyle=(tipoC=='esporo'?'rgba(206,232,120,':tipoC=='brasa'?'rgba(255,170,80,':'rgba(255,232,190,')+al.toFixed(2)+')';cx.beginPath();cx.arc(a.x*W,a.y*H,(tipoC=='po'?1.1:1.7)*a.v,0,6.3);cx.fill()}}
+ if(tipoC=='chuva'&&frame>raio){raio=frame+500+Math.random()*900;if(frame>200){clarao('#cfe3ea',.5);setTimeout(function(){som('trovao')},500)}}}
+function clarao(cor,o){var e=$('clarao');e.style.background=cor;e.style.transition='none';e.style.opacity=o;setTimeout(function(){e.style.transition='opacity .45s';e.style.opacity=0},50)}
+function treme(){var e=$('cena');e.classList.remove('treme');void e.offsetWidth;e.classList.add('treme')}
+function numero(t,id,cor){var e=$('cena').querySelector('[data-a="'+id+'"]');if(!e)return;var b=e.getBoundingClientRect(),d=document.createElement('b'),k=atores[id]?1:1,pal=$('palco').getBoundingClientRect(),esc=pal.width/800;d.className='num';d.textContent=t;d.style.color=cor;d.style.left=(atores[id]?pal.left+atores[id].x*esc:b.left)+'px';d.style.top=(atores[id]?pal.top+(atores[id].y-20)*esc:80)+'px';$('app').appendChild(d);setTimeout(function(){d.remove()},900)}
+function mexe(id,cl,ms){var e=$('cena').querySelector('[data-a="'+id+'"] .an');if(!e)return;e.classList.add(cl);if(ms)setTimeout(function(){e.classList.remove(cl)},ms)}
+/* coreografia de um turno de combate */
+function anima(an,fim){if(calmo){fim();return}var t=0;
+ if(an.a=='golpe'){mexe('heroi','bate',480);setTimeout(function(){if(an.ok){som('golpe');treme();$('corte').className='on';setTimeout(function(){$('corte').className=''},260);mexe('alvo','leva',320);numero('−'+an.d,'alvo','#ffd98a')}else som('vento')},190);t=560}
+ if(an.a=='tiro'){som('tiro');clarao('#fff1c4',.5);treme();mexe('heroi','atira',300);if(an.ok){mexe('alvo','leva',320);numero('−'+an.d,'alvo','#ffd98a')}t=520}
+ if(an.a=='esq'){mexe('heroi','esq',520);mexe('alvo','morde',520);som('vento');t=620}
+ if(an.a=='foge')t=60;
+ setTimeout(function(){if(an.cai){mexe('alvo','cai');som('cai');setTimeout(fim,760);return}if(an.dor){if(an.a!='esq')mexe('alvo','morde',520);setTimeout(function(){som('morde');mexe('heroi','leva',320);clarao('#8d1a10',.6);treme();numero('−'+an.dor,'heroi','#ff8a6a')},200);setTimeout(fim,720);return}if(an.erra){mexe('alvo','morde',520);mexe('heroi','esq',520);som('vento');setTimeout(fim,620);return}fim()},t)}
+
 /* ===== CÂMERA E LEGENDA ===== */
-var $=function(i){return document.getElementById(i)},ops=[],seq=null,relogio=0,boca=0,ultima='',vista='',apaga=0;
-function camera(x,y,z,ja){var e=$('cena'),W=e.clientWidth,H=e.clientHeight,k=Math.max(W/800,H/520)*z,tx=Math.min(0,Math.max(W-800*k,W/2-x*k)),ty=Math.min(0,Math.max(H-520*k,H*(W>H?.42:.55)-y*k)),pl=$('palco');if(ja){pl.className='ja'}else pl.className='';pl.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(4)+')'}
-function geral(ja){var e=$('cena'),ret=e.clientHeight>e.clientWidth;camera(ret?330:CAM.x,CAM.y,CAM.z,ja)}
-var VOZ={sinal1:['radio','Voz no rádio'],sinal2:['radio','Voz no rádio'],sinal3:['radio','Helena, no rádio'],porta:['neide','Dona Neide'],troca:['velho','Homem da carroça'],raimundo:['velho','Raimundo'],bando:['bandA','Homem armado'],irma:['irma','Voz atrás da porta'],v4:['helena','Helena'],bia:['bia','Bia']};
-/* quebra o texto em legendas curtas; o que está entre aspas é fala de alguém */
-function legendas(x,voz){var o=[];x.split(/("[^"]*")/).forEach(function(a){if(!a)return;var f=a.charAt(0)=='"',t=f?a.slice(1,-1):a;if(f&&!voz||f&&t.length<26&&!/[.!?]$/.test(t)){if(o.length&&!o[o.length-1].f)o[o.length-1].t+=a;else o.push({t:a});return}
+var $=function(i){return document.getElementById(i)},ops=[],seq=null,relogio=0,boca=0,lenta=0,ultima='',vista='',apaga=0,titulo=1,diaVisto=0,prazo=0,ocupado=0;
+function camera(x,y,z,cl){var e=$('cena'),W=e.clientWidth,H=e.clientHeight,k=Math.max(W/800,H/520)*z,tx=Math.min(0,Math.max(W-800*k,W/2-x*k)),ty=Math.min(0,Math.max(H-520*k,H*(W>H?.42:.55)-y*k)),pl=$('palco');pl.className=cl||'';pl.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+k.toFixed(4)+')'}
+function geral(ja){clearTimeout(lenta);var e=$('cena'),ret=e.clientHeight>e.clientWidth,x=ret?330:CAM.x;if(ret&&/"criar"|"guarda"/.test(vista))x=400;camera(x,CAM.y,CAM.z,ja?'ja':'');if(!calmo)lenta=setTimeout(function(){camera(x+(CAM.x-x)*.1,CAM.y,CAM.z*1.05,'lenta')},ja?60:1200)}
+function perto(at,rad){clearTimeout(lenta);var ret=$('cena').clientHeight>$('cena').clientWidth;camera(at.x,at.y+(rad?40:14),ret?1.25:1.62)}
+var VOZ={sinal1:['radio','Voz no rádio'],sinal2:['radio','Voz no rádio'],sinal3:['radio','Helena, no rádio'],forro:['radio','Rádio Ninguém'],porta:['neide','Dona Neide'],troca:['velho','Homem da carroça'],raimundo:['velho','Raimundo'],bando:['bandA','Homem armado'],irma:['irma','Voz atrás da porta'],v4:['helena','Helena'],bia:['bia','Bia'],clara:['clara','Menina'],padre:['padre','Padre Anselmo'],soldado:['soldado','Soldado'],pro1:['tel','Sua irmã, no telefone'],mb_bia:['bia','Bia'],mb_velho:['velho','Raimundo'],mb_irma:['irma','Carta da mãe'],mb_clara:['clara','Rádio do sítio'],espelho:['x','Alguém do grupo'],v3b:['x','Alguém']};
+function voz(id){if(!id)return null;if(/^c_/.test(id)){var k=id.slice(2);return k?[k,NOMEC[k]]:null}return VOZ[id]||null}
+function legendas(x,v){var o=[];x.split(/("[^"]*")/).forEach(function(a){if(!a)return;var f=a.charAt(0)=='"',t=f?a.slice(1,-1):a;if(f&&!v||f&&t.length<22&&!/[.!?,]$/.test(t)){if(o.length&&!o[o.length-1].f)o[o.length-1].t+=a;else o.push({t:a});return}
   if(!f&&o.length&&!o[o.length-1].f&&o[o.length-1].t.slice(-1)=='"'){o[o.length-1].t+=t;return}o.push({f:f,t:t})});
- var r=[];o.forEach(function(a){var b='';(a.t.match(/[^.!?]+[.!?]*\s*/g)||[a.t]).forEach(function(z){if(b&&(b+z).length>104){r.push({f:a.f,t:b.trim()});b=''}b+=z});if(b.trim().length>1)r.push({f:a.f,t:b.trim()})});return r}
+ var r=[];o.forEach(function(a){var b='';(a.t.match(/[^.!?]+[.!?]*\s*/g)||[a.t]).forEach(function(z){if(b&&(b+z).length>104){r.push({f:a.f,t:b.trim()});b=''}b+=z});b=b.trim();if(/^[.,;!?]$/.test(b))return;if(b)r.push({f:a.f,t:b.replace(/^,\s*/,'')})});return r}
 function para(){clearInterval(relogio);clearInterval(boca);relogio=0;bocaDe('',0)}
-function bocaDe(k,ab){var l=document.querySelectorAll('#palco [data-a]');for(var i=0;i<l.length;i++){var a=l[i].querySelector('.bn'),b=l[i].querySelector('.bf');if(!a||!b)continue;var on=ab&&l[i].getAttribute('data-a')==k;a.style.display=on?'none':'block';b.style.display=on?'block':'none'}}
-function fala(l,voz,fim){para();seq={l:l,i:-1,voz:voz,fim:fim};prox()}
+function bocaDe(k,ab){var l=document.querySelectorAll('#palco [data-a]');for(var i=0;i<l.length;i++)l[i].classList.toggle('fl',!!(ab&&l[i].getAttribute('data-a')==k))}
+function fala(l,v,fim){para();seq={l:l,i:-1,voz:v,fim:fim};prox()}
 function prox(){if(!seq)return;para();seq.i++;if(seq.i>=seq.l.length){var f=seq.fim;seq=null;geral();f&&f();return}
- var a=seq.l[seq.i],v=a.f&&seq.voz,n=0,t=a.t,ult=seq.i==seq.l.length-1,at=v&&atores[seq.voz[0]];
- $('quem').textContent=v?seq.voz[1]+': ':'';if(at)camera(at.x,at.y+(seq.voz[0]=='radio'?40:14),$('cena').clientHeight>$('cena').clientWidth?1.25:1.62);else geral();
+ var a=seq.l[seq.i],v=a.f&&seq.voz,n=0,t=a.t,ult=seq.i==seq.l.length-1,at=v&&atores[seq.voz[0]],dentro=seq.perto;
+ $('quem').textContent=v?seq.voz[1]+': ':'';if(at)perto(at,seq.voz[0]=='radio');else if(dentro||!seq.i)geral();seq.perto=!!at;
  seq.cheio=function(){para();$('leg').textContent=t;seq.dig=0;if(ult){var f=seq.fim;seq=null;if(at)setTimeout(geral,900);f&&f()}else $('leg').innerHTML+='<i id="mais"></i>'};
- seq.dig=1;if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){seq.cheio();return}
+ seq.dig=1;if(calmo){seq.cheio();return}
  if(at&&M[seq.voz[0]+'_f']){var ab=0;boca=setInterval(function(){ab=!ab;bocaDe(seq&&seq.voz&&seq.voz[0],ab)},125)}
- $('leg').textContent='';relogio=setInterval(function(){n++;$('leg').textContent=t.slice(0,n);if(n>=t.length&&seq)seq.cheio()},26)}
-function toque(){if(!seq)return;if(seq.dig)seq.cheio();else prox()}
+ $('leg').textContent='';relogio=setInterval(function(){n++;$('leg').textContent=t.slice(0,n);if(n%3==0)som('letra');if(n>=t.length&&seq)seq.cheio()},CFG.vel==2?14:CFG.vel==0?42:26)}
+function toque(){if(!seq)return;if(seq.dig)seq.cheio();else{som('clique');prox()}}
 
 /* ===== TELA ===== */
 function guarda(){try{localStorage.setItem('osilencio',JSON.stringify(S));var b=+localStorage.getItem('osilencio-rec')||0;if(S.day-20>b)localStorage.setItem('osilencio-rec',S.day-20)}catch(e){}}
+function salvaCfg(){try{localStorage.setItem('osilencio-cfg',JSON.stringify(CFG))}catch(e){}}
 function recorde(){try{return +localStorage.getItem('osilencio-rec')||0}catch(e){return 0}}
-function b(l,f,d,off,cl,ico){ops.push(f);return '<button data-i="'+(ops.length-1)+'"'+(off?' disabled':'')+(cl?' class="'+cl+'"':'')+'>'+(ico?ic(ico):'')+'<span>'+l+(d?'<small>'+d+'</small>':'')+'</span></button>'}
+function b(l,f,d,off,cl,ico,rt){ops.push(f);return '<button data-i="'+(ops.length-1)+'"'+(off?' disabled':'')+(cl?' class="'+cl+'"':'')+'>'+(rt?'<span class="rt"><img src="'+url(rt)+'" alt=""></span>':ico?ic(ico):'')+'<span>'+l+(d?'<small>'+d+'</small>':'')+'</span></button>'}
 function plural(n){return n+(n==1?' dia':' dias')}
-function hud(){var v=S.view.t;if(v=='intro'||v=='fim'||v=='morte')return '<span id="dia">Noite Zero</span>';
+function hud(){var v=S.view.t;if(titulo||v=='intro'||v=='fim'||v=='morte'||v=='criar'||!S.cap)return '<span id="dia">'+(titulo||v!='ev'&&v!='res'?'':'Noite Zero')+'</span>';
  function ba(k,n,x,l){return '<div class="b'+(k=='hp'?0:k=='fome'?1:k=='sede'?2:3)+(l?' low':'')+'" role="img" aria-label="'+n+' '+x+'">'+ic(k)+'<div class="bar"><i style="width:'+x+'%"></i></div></div>'}
  return (v=='base'?'<button id="dia">Dia '+S.day+' ≡</button>':'<span id="dia">Dia '+S.day+'</span>')+'<div class="bars">'+ba('hp','Vida',S.hp,S.hp<35)+ba('fome','Comida',S.fome,S.fome<30)+ba('sede','Água',S.sede,S.sede<30)+ba('noise','Barulho',S.noise*10)+'</div><div class="inv">'+[['Latas','food'],['Comida fresca','fresh'],['Garrafas','water'],['Remédio','med'],['Munição','ammo'],['Gasolina','fuel'],['Sucata','scrap'],['Pistas do rádio','sig']].map(function(a){return '<span aria-label="'+a[0]+'"'+(S[a[1]]?'':' class="zero"')+'>'+ic(a[1])+'<b>'+S[a[1]]+(a[1]=='sig'?'/3':'')+'</b></span>'}).join('')+'</div>'}
-function nomes(){var l=S.grupo.map(function(k){return GENTE[k]});if(S.dog)l.push('Caramelo');return l.length?l.join(', '):'ninguém'}
+function nomes(){var l=S.grupo.map(function(k){return GENTE[k]+' (confiança '+(S.conf[k]||0)+' de 5)'});if(S.dog)l.push('Caramelo');return l.length?l.join(', '):'ninguém'}
+function gira(l,a){return l[(l.indexOf(a)+1)%l.length]}
+function comer(){if(S.food)usa('food');else usa('fresh')}
+function linhaM(m){var v=m.e?null:m.l?null:m.v(),pr=prontaM(m),q;if(m.e){q=0;for(var k in m.e)q+=Math.min(1,S[k]/m.e[k]);v=[Math.floor(q*50)/50*100/ (Object.keys(m.e).length*1),100]}var pc=v?Math.min(100,Math.round(v[0]/v[1]*100)):0;
+ return '<div class="mis'+(m.pr?' pr':'')+'"><b>'+m.t+'</b><span>'+m.d+'</span>'+(v?'<div class="bar"><i style="width:'+pc+'%"></i></div>':'')+(pr?b(m.e?'Entregar':'Concluir',function(){conclui(m.id)},'',0,'go'):'')+'</div>'}
 function monta(){ops=[];var v=S.view,q={s:'casa'},T={t:'',x:'',o:'',ch:[],cls:'',voz:null},d=S.day-20,o='';
- if(v.t=='intro'){q={s:'rua',n:3,noite:1};T.t='Noite Zero';T.x='A Safra Eterna ia acabar com a fome no Brasil. O fungo fazia soja e mandioca crescerem em dias, até na seca. Um ano depois, às 3h17 de uma terça-feira, ele acordou dentro das pessoas. Quem virou Oco quase não enxerga, mas ouve tudo. Quem faz barulho, morre.';o=b('Começar',function(){vai('barulho')},recorde()?'Seu recorde: '+plural(recorde()):'',0,'go')+b('Como jogar',function(){S.view={t:'ajuda'}},'',0,'go')}
- if(v.t=='ajuda'){q=null;T.cls='lista';T.t='Como sobreviver';T.x='No alto ficam vida, comida, água e barulho. Todo dia acontece uma situação e depois você tem duas ações. Coma e beba antes que as barras esvaziem. Barulho atrai os Ocos à noite. Junte sucata para melhorar arma, veículo e casa, salve pessoas e siga as três pistas do rádio. Toque na tela para passar as legendas.';o=b('Voltar',function(){S.view={t:S.day==20&&!S.vistos.barulho&&S.en==2&&!S.rec.length&&S.hp==100&&!S.jogou?'intro':'base'}},'',0,'go')}
- if(v.t=='ev'){var e=EV[v.id];q={s:e.s,n:e.n,id:v.id};T.t=e.t;T.x=e.x;T.voz=VOZ[v.id];o=e.o.map(function(a,i){var no=a[2]&&!pode(a[2]);return b(a[0],function(){S.jogou=1;escolhe(i);if(S.view.t=='res')S.view.ev=v.id},no?(a[3]||'Falta: '+falta(a[2])):'',no)}).join('')}
- if(v.t=='res'){q=v.cena;T.t=v.h;T.x=v.x;T.ch=v.c;T.voz=VOZ[v.ev];o=b('Continuar',function(){vai(v.prox)},'',0,'go')}
- if(v.t=='base'){T.cls='casa';T.curta=1;T.x=S.msg||(S.en?'Você ainda pode fazer '+(S.en==2?'duas ações':'uma ação')+' hoje.':'Já está escurecendo. Coma, beba e tente dormir.');
-  o=[['food','Comer'],['water','Beber'],['med','Curar'],['fresh','Fresca']].map(function(a){return b(a[1],function(){usa(a[0])},'',!S[a[0]],'',a[0])}).join('')+b('Explorar',function(){S.msg='';S.view={t:'mapa'}},'',!S.en,'','mapa')+b('Oficina',function(){S.msg='';S.view={t:'of'}},'',!S.en,'','of')+b('Descansar',descansa,'',!S.en,'','desc')+(S.sig>0?b('Viajar',function(){S.view={t:'norte'}},'',0,'norte','sig'):'')+b('Dormir',dorme,'',0,'dorme','desc')}
- if(v.t=='menu'){q=null;T.cls='lista';T.t=CASAS[S.casa];T.x='Arma: '+ARMAS[S.arma]+'. Transporte: '+CARROS[S.carro]+'. Barricada: '+S.def+' de 5. Com você: '+nomes()+'.';o=b('Voltar ao jogo',function(){vai('base')})+b('Como jogar',function(){S.view={t:'ajuda'}})+b(apaga?'Toque de novo para apagar tudo':'Recomeçar do zero',function(){if(apaga){apaga=0;S=novo()}else apaga=2})}
+ if(titulo){q={s:'rua',n:3,noite:1,id:'tit'};T.cls='titulo';T.t='Noite Zero';T.curta=1;T.x='Quem faz barulho, morre.';var ja=v.t!='intro'&&v.t!='criar'&&v.t!='morte'&&v.t!='fim';
+  T.o=(ja?b('Continuar',function(){titulo=0;diaVisto=S.day},'Dia '+S.day+', com '+PERS[S.per].n,0,'go'):'')+b(ja?(apaga?'Toque de novo para apagar o jogo salvo':'Novo jogo'):'Novo jogo',function(){if(ja&&!apaga){apaga=2;return}apaga=0;S=novo();S.view={t:'criar'};titulo=0},recorde()&&!apaga?'Recorde: '+plural(recorde()):'',0,ja?'':'go')+b('Como jogar',function(){titulo=0;S.volta=S.view;S.view={t:'ajuda',tit:1}})+b('Opções',function(){titulo=0;S.volta=S.view;S.view={t:'cfg',tit:1}});T.q=q;return T}
+ if(v.t=='intro'){titulo=1;return monta()}
+ if(v.t=='criar'){q={s:'casa',id:'criar'};T.cls='criar';T.curta=1;T.t=PERS[S.per].n+', '+PERS[S.per].p.toLowerCase();T.x=PERS[S.per].d;o=b('Personagem: '+PERS[S.per].n,function(){S.per=(S.per+1)%4},'Toque para trocar',0,'','roupa')+b(ROUPAS[S.roupa].n,function(){S.roupa=gira(S.roupas,S.roupa)},'Roupa',0,'meio')+b(ACS[S.ac],function(){S.ac=gira(S.acs,S.ac)},'Acessório',0,'meio')+b('Dificuldade: '+['história','normal','difícil'][S.dif],function(){S.dif=(S.dif+1)%3},['Para curtir a trama','O jogo como foi pensado','Cada erro dói'][S.dif],0,'dif')+b('Começar',function(){var i=PERS[S.per].ini||{};for(var k in i)S[k]+=i[k];S.view={t:'ev',id:'pro1'}},'Pela Noite Zero',0,'meio cla')+b('Pular o prólogo',function(){var i=PERS[S.per].ini||{};for(var k in i)S[k]+=i[k];S.food+=1;vai('comeca')},'Direto para o dia 20',0,'meio')}
+ if(v.t=='guarda'){q={s:'casa',id:'criar'};T.cls='criar';T.curta=1;T.t='Guarda-roupa';var fal=ROUPAS.filter(function(z,i){return S.roupas.indexOf(i)<0});T.x=fal.length?'Ainda faltam '+fal.length+'. '+fal[0].q:'Você já tem todas as roupas.';o=b('Roupa: '+ROUPAS[S.roupa].n,function(){S.roupa=gira(S.roupas,S.roupa)},ROUPAS[S.roupa].d,0,'','roupa')+b(ACS[S.ac],function(){S.ac=gira(S.acs,S.ac)},'Acessório',0,'','roupa')+b('Pronto',function(){vai('base')},'',0,'go')}
+ function sai(){if(v.tit){S.view=S.volta;titulo=1}else vai('base')}
+ if(v.t=='ajuda'){q=null;T.cls='lista';T.t='Como sobreviver';T.x='No alto ficam vida, comida, água e barulho. Todo dia acontece uma situação e depois você tem duas ações. Coma e beba antes que as barras esvaziem. Barulho atrai os Ocos à noite. Converse com quem está no grupo: a confiança abre missões e muda o final. No combate, desviar deixa o Oco com a guarda aberta para um golpe forte. Toque na tela para passar as legendas.';o=b('Voltar',sai,'',0,'go')}
+ if(v.t=='cfg'){q=null;T.cls='lista';T.t='Opções';T.x='';o=b('Som: '+(CFG.som?'ligado':'desligado'),function(){CFG.som=CFG.som?0:1;salvaCfg();ligaSom();ambiente()})+b('Tempo nas escolhas: '+(CFG.tempo?'ligado':'desligado'),function(){CFG.tempo=CFG.tempo?0:1;salvaCfg()},'Algumas decisões têm relógio')+b('Legenda: '+['devagar','normal','rápida'][CFG.vel],function(){CFG.vel=(CFG.vel+1)%3;salvaCfg()})+b('Voltar',sai,'',0,'go')}
+ if(v.t=='ev'){var e=EV[v.id];q={s:e.s,n:e.n,id:v.id,noite:e.noite,medo:v.id=='pro1'};T.t=e.t;T.x=e.x;T.voz=voz(v.id);T.tempo=e.tempo;T.def=e.o.length-1;o=e.o.map(function(a,i){var no=a[2]&&!pode(a[2]);return b(a[0],function(){escolhe(i);if(S.view.t=='res')S.view.ev=v.id},no?(a[3]||'Falta: '+falta(a[2])):'',no)}).join('')}
+ if(v.t=='res'){q=v.cena;T.t=v.h;T.x=v.x;T.ch=v.c;T.voz=voz(v.ev);T.res=1;o=b('Continuar',function(){vai(v.prox)},'',0,'go')}
+ if(v.t=='luta'){var L=S.L;q={s:L.cena.s,n:0,id:'luta'};T.curta=1;T.vida=L.hp;T.resta=L.n;T.x=L.msg;o=b(L.ab?'Golpe forte':'Golpear',function(){turno('golpe')},ARMAS[poder()>2?2:poder()]&&S.arma>2?'Com a coronha':'Com: '+ARMAS[S.arma].toLowerCase(),0,L.ab?'forte':'','golpe')+(S.arma>2?b('Atirar',function(){turno('tiro')},S.ammo?'Munição: '+S.ammo+'. Faz barulho':'Sem munição',!S.ammo,'','tiro'):'')+b('Desviar',function(){turno('esq')},'Abre a guarda dele',0,'','esq')+b('Fugir',function(){turno('foge')},'Perde metade do que achou',0,'','foge')}
+ if(v.t=='base'){var pm=visiveis().filter(prontaM).length,cf=S.grupo.filter(function(k){return !S.papo[k]}).length;T.cls='casa';T.curta=1;T.x=S.msg||(S.en?'Você ainda pode fazer '+(S.en==2?'duas ações':'uma ação')+' hoje.':'Já está escurecendo. Coma, beba e tente dormir.');
+  o=b('Comer',comer,'',!S.food&&!S.fresh,'',S.food?'food':'fresh')+b('Beber',function(){usa('water')},'',!S.water,'','water')+b('Curar',function(){usa('med')},'',!S.med,'','med')+b('Explorar',function(){S.msg='';S.view={t:'mapa'}},'',!S.en,'','mapa')+b('Oficina',function(){S.msg='';S.view={t:'of'}},'',!S.en,'','of')+b('Falar',function(){S.msg='';S.view={t:'papo'}},'',!S.ppl,cf?'av':'','papo')+b('Missões',function(){S.msg='';S.view={t:'mis'}},'',0,pm?'av':'','mis')+(pode(VIAGEM)?b('Viajar',function(){S.view={t:'norte'}},'',0,'norte','sig'):'')+b('Mais',function(){S.msg='';S.view={t:'mais'}},'',0,'','mais')+b('Dormir',dorme,'',0,'dorme','dormir')}
+ if(v.t=='mais'){q=null;T.cls='lista';T.t='Mais opções';T.x='';o=b('Descansar',descansa,S.en?'Usa uma ação. Vida +12, barulho −2':'Sem ações hoje',!S.en,'','desc')+b('Comer comida fresca',function(){usa('fresh');if(S.view.t!='morte')vai('base')},S.fresh?(S.up.fogao?'Cozida, não faz mal':'Enche mais, mas é arriscado'):'Acabou',!S.fresh,'','fresh')+b('Trocar de roupa',function(){S.view={t:'guarda'}},ROUPAS[S.roupa].n,0,'','roupa')+b('Viagem para o Norte',function(){S.view={t:'norte'}},S.sig?S.sig+' de 3 pistas':'Você ainda não sabe para onde ir',!S.sig,'','sig')+b('Situação',function(){S.view={t:'menu'}},'Arma, casa e grupo',0,'','hp')+b('Opções',function(){S.view={t:'cfg'}},'Som, tempo e legenda',0,'','of')+b('Voltar',function(){vai('base')})}
+ if(v.t=='menu'){q=null;T.cls='lista';T.t=PERS[S.per].n+', '+CASAS[S.casa].toLowerCase();T.x='Arma: '+ARMAS[S.arma]+'. Treino: '+S.trei+' de 3. Transporte: '+CARROS[S.carro]+'. Barricada: '+S.def+' de 5. Ocos derrotados: '+S.kills+'. Com você: '+nomes()+'.';o=b('Voltar ao jogo',function(){vai('base')})+b('Como jogar',function(){S.view={t:'ajuda'}})+b('Tela inicial',function(){S.view={t:'base'};titulo=1},'O jogo fica salvo')}
+ if(v.t=='papo'){q=null;T.cls='lista';T.t='Com quem conversar?';T.x='Uma conversa por dia com cada pessoa. Não gasta ação.';o=S.grupo.map(function(k){return b(NOMEC[k],function(){conversa(k)},S.papo[k]?'Vocês já conversaram hoje':'Confiança '+(S.conf[k]||0)+' de 5',S.papo[k],'','',k+'_n')}).join('')+b('Voltar',function(){vai('base')})}
+ if(v.t=='conv'){q={s:'casa',fala:v.q};var cc=CONV[v.q][v.n];T.t=NOMEC[v.q];T.x=cc[0];T.voz=[v.q,NOMEC[v.q]];o=cc[1].map(function(a,i){return b(a[0],function(){responde(i)})}).join('')}
+ if(v.t=='mis'){q=null;T.cls='lista';T.t='Missões';T.x=Object.keys(S.mis).filter(function(k){return S.mis[k]=='feita'}).length+' concluídas. Converse com o grupo para descobrir outras.';o=visiveis().sort(function(a,b){return (prontaM(b)?1:0)-(prontaM(a)?1:0)||(b.q?1:0)-(a.q?1:0)}).map(linhaM).join('')+b('Voltar',function(){vai('base')})}
  if(v.t=='norte'){q=null;T.cls='lista';T.t='Viagem para o Norte';T.x=pode(VIAGEM)?'Está tudo pronto. Não tem volta: leve remédio e coma antes de sair.':'Você ainda precisa de: '+falta(VIAGEM)+'.';o=b('Partir para o Jalapão',viaja,'',!pode(VIAGEM),'','mapa')+b('Voltar',function(){vai('base')})}
- if(v.t=='mapa'){q=null;T.cls='lista';T.t='Para onde ir?';T.x='Quanto mais barulho você fez, maior a chance de encontrar um Oco.';o=Object.keys(LUG).map(function(k){return b(LUG[k].n,function(){explora(k)},LUG[k].d)}).join('')+b('Voltar',function(){vai('base')})}
- if(v.t=='of'){q=null;T.cls='lista';T.t='Oficina';T.x='Você tem '+S.scrap+' de sucata. Cada serviço usa uma ação.';o=OBRAS.filter(function(a){return a.se()}).map(function(a){var f=falta(a.c);return b(a.n,function(){obra(a.id)},(a.d?a.d+'. ':'')+(f?'Falta: '+f:'Custa '+a.c.scrap+' de sucata'),!!f)}).join('')+b('Voltar',function(){vai('base')})}
- if(v.t=='ida'){var L=LUG[S.ctx];q={s:L.s,ir:1};T.t=L.n;T.curta=1;T.x='Como você vai?';o=b('A pé, em silêncio',function(){parte('pe')},'Sem barulho, carrega pouco')+(S.carro==1?b('De bicicleta',function(){parte('bike')},'Sem barulho, foge mais fácil'):'')+(S.carro>1?b('Com o veículo: '+CARROS[S.carro].toLowerCase(),function(){parte('carro')},S.fuel?'Traz mais coisa. Gasta 1 de gasolina e faz barulho':'Sem gasolina',!S.fuel):'')+b('Voltar',function(){S.view={t:'mapa'}})}
- if(v.t=='enc'){q={s:LUG[S.ctx].s,n:LUG[S.ctx].r>.4?3:1};T.t='Você não está sozinho';T.x='Alguma coisa arrasta os pés entre você e a saída. A cabeça coberta de fungo gira devagar, procurando som.';o=b('Lutar',function(){encontro(0)},'Com: '+ARMAS[poder()].toLowerCase())+b('Fugir',function(){encontro(1)},'Você perde parte do que achou')+b('Se esconder',function(){encontro(2)},'Se der certo, leva tudo')}
- if(v.t=='morte'||v.t=='fim'){var f=FINS[v.f];q=f?{s:v.f=='segunda'?'lab':v.f=='cura'?'rua':'estrada'}:{s:'rua',n:3,noite:1};T.t=f?f[0]:'O silêncio venceu';T.x=(f?f[1]+' ':(S.causa||'Você não resistiu.')+' ')+'Você sobreviveu '+plural(d)+'.'+(f?' '+f[2]+', de quatro possíveis.':'');o=b('Jogar de novo',function(){S=novo()},'Recorde: '+plural(Math.max(d,recorde())),0,'go')}
- T.o=o;T.q=q;return T}
+ if(v.t=='mapa'){q=null;T.cls='lista';T.t='Para onde ir?';T.x=(S.chuva?'A chuva abafa os seus passos hoje. ':'')+'Quanto mais barulho você fez, maior a chance de encontrar um Oco.';o=Object.keys(LUG).filter(function(k){return !LUG[k].se||LUG[k].se()}).map(function(k){var m=0;for(var z in MISLUG)if(MISLUG[z]==k&&S.mis[z]=='ativa')m=1;return b(LUG[k].n,function(){explora(k)},m?'Missão aqui':LUG[k].d,0,m?'av':'')}).join('')+b('Voltar',function(){vai('base')})}
+ if(v.t=='of'){q=null;T.cls='lista';T.t='Oficina';T.x='Você tem '+S.scrap+' de sucata. Cada serviço usa uma ação.';o=OBRAS.filter(function(a){return a.se()}).map(function(a){var f=falta(reqObra(a));return b(a.n,function(){obra(a.id)},(a.d?a.d+'. ':'')+(f?'Falta: '+f:custo(a)?'Custa '+custo(a)+' de sucata':'De graça'),!!f)}).join('')+b('Voltar',function(){vai('base')})}
+ if(v.t=='ida'){var Lg=LUG[S.ctx];q={s:Lg.s,ir:1};T.t=Lg.n;T.curta=1;T.x='Como você vai?';o=b('A pé, em silêncio',function(){parte('pe')},S.ctx=='represa'?'Longe demais':'Sem barulho, carrega pouco',S.ctx=='represa')+(S.carro==1?b('De bicicleta',function(){parte('bike')},'Sem barulho, foge mais fácil'):'')+(S.carro>1?b('Com o veículo: '+CARROS[S.carro].toLowerCase(),function(){parte('carro')},S.fuel?'Traz mais coisa. Gasta 1 de gasolina e faz barulho':'Sem gasolina',!S.fuel):'')+b('Voltar',function(){S.view={t:'mapa'}})}
+ if(v.t=='enc'){q={s:LUG[S.ctx].s,n:LUG[S.ctx].r>.35?2:1};T.t='Você não está sozinh@';T.tempo=12;T.def=2;T.x='Alguma coisa arrasta os pés entre você e a saída. A cabeça coberta de fungo gira devagar, procurando som.';o=b('Lutar',function(){encontro(0)},'Com: '+ARMAS[S.arma].toLowerCase())+b('Fugir',function(){encontro(1)},'Perde parte do que achou')+b('Se esconder',function(){encontro(2)},'Se der certo, leva tudo')+(S.food?b('Jogar uma lata',function(){encontro(3)},'Distrai o Oco. Gasta 1 lata'):'')}
+ if(v.t=='morte'||v.t=='fim'){var f=FINS[v.f];q=f?{s:v.f=='segunda'?'lab':v.f=='cura'?'rua':v.f=='estrada'?'represa':'estrada'}:{s:'rua',n:3,noite:1};T.t=f?f[0]:'O silêncio venceu';T.x=(f?f[1]+' '+epilogo()+' ':(S.causa||'Você não resistiu.')+' ')+'Você sobreviveu '+plural(d)+(S.kills?', derrotou '+S.kills+(S.kills==1?' Oco':' Ocos'):'')+' e concluiu '+Object.keys(S.mis).filter(function(k){return S.mis[k]=='feita'}).length+' missões.'+(f?' '+f[2]+', de quatro possíveis.':'');o=b('Jogar de novo',function(){S=novo();S.view={t:'criar'}},'Recorde: '+plural(Math.max(d,recorde())),0,'go')+b('Tela inicial',function(){S=novo();titulo=1})}
+ T.t=genero(T.t);T.x=genero(T.x);T.o=genero(o);T.q=q;return T}
+function cartao(a,b2,fim){var e=$('cartao');e.innerHTML='<b></b><span></span>';e.firstChild.textContent=a;e.lastChild.textContent=b2||'';e.className='on';setTimeout(function(){e.className='';fim()},calmo?300:b2?2100:1150)}
 function tela(){var T=monta();if(window.SIM){SIM(T);return T}
- var chave=JSON.stringify([S.view,S.day]),nova=chave!=vista&&!(S.view.t=='menu'&&/"menu"/.test(vista));vista=chave;guarda();
- function poe(){$('app').className=T.cls=='lista'?'lista':'';$('hud').innerHTML=hud();$('tit').textContent=T.t;$('ops').className=T.cls=='casa'?'casa':'';$('ops').innerHTML=T.o;$('chips').innerHTML='';$('baixo').scrollTop=0;$('ler').textContent=nova?T.t+'. '+T.x:'';
-  function fim(){$('ops').className=T.cls=='casa'?'casa':T.cls!='lista'&&ops.length==3?'tres':T.cls!='lista'&&ops.length==4?'tres quatro':'';if(T.cls!='lista'&&S.view.t!='intro')$('tit').textContent='';$('chips').innerHTML=T.ch.length?'<div class="chips">'+T.ch.map(function(a){return '<span class="'+(a[1]?'':'bad')+'">'+a[0]+'</span>'}).join('')+'</div>':''}
+ var chave=JSON.stringify([titulo,S.view,S.day,S.L&&S.L.msg,S.per]),nova=chave!=vista;vista=chave;guarda();clearTimeout(prazo);$('tempo').className='';
+ function poe(){$('app').className=T.cls=='lista'?'lista':T.cls=='titulo'?'titulo':T.cls=='criar'?'criar':'';$('hud').innerHTML=hud();$('tit').textContent=T.t;$('ops').className='nao';$('ops').innerHTML=T.o;$('chips').innerHTML='';$('baixo').scrollTop=0;$('ler').textContent=nova?T.t+'. '+T.x:'';
+  $('alvo').className=T.vida===undefined?'':'on';if(T.vida!==undefined)$('alvo').innerHTML='<span>Oco'+(T.resta>1?' (faltam '+T.resta+')':'')+'</span><div class="bar"><i style="width:'+Math.max(0,T.vida)+'%"></i></div>';
+  ambiente(T.q||ultQ);
+  function fim(){var n=ops.length;$('ops').className=T.cls=='casa'?'casa':T.cls=='lista'||T.cls=='titulo'?'':n==3||n==5?'tres':n==4?'tres quatro':'';if(!T.cls)$('tit').textContent='';
+   if(T.ch.length){$('chips').innerHTML='<div class="chips">'+T.ch.map(function(a,i){return '<span class="'+(a[1]==0?'bad':a[1]==2?'conf':a[1]==3?'magoa':'')+'" style="animation-delay:'+i*.12+'s">'+genero(a[0])+'</span>'}).join('')+'</div>';if(nova){var m=T.ch.some(function(a){return /^Vida −/.test(a[0])});if(m){som('morde');clarao('#8d1a10',.5);treme()}else som(T.ch.some(function(a){return /issão|entr/.test(a[0])})?'missao':T.ch.some(function(a){return a[1]})?'ganho':'perda')}}
+   if(T.tempo&&CFG.tempo&&nova){var e=$('tempo');e.innerHTML='<i style="animation-duration:'+T.tempo+'s"></i>';e.className='on';prazo=setTimeout(function(){if(ocupado)return;var d=T.def;ops[d]();tela()},T.tempo*1000)}}
   if(T.cls=='lista'||T.curta||!nova){para();seq=null;$('quem').textContent='';$('leg').textContent=T.x;fim();return}
-  $('ops').className='nao';fala(legendas(T.x,T.voz),T.voz,fim)}
+  if(T.q&&T.q.n)som('grunhe');if(/^(porta|troca|raimundo|irma)$/.test(S.view.id||''))som('porta');
+  fala(legendas(T.x,T.voz),T.voz,fim)}
  if(!T.q){poe();return}
- var h=cena(T.q);if(h==ultima){geral();poe();return}
- var muda=(h.match(/bg" src="([^"]+)/)||[])[1]!=(ultima.match(/bg" src="([^"]+)/)||[])[1],cam=CAM;
- function troca(){CAM=cam;$('palco').innerHTML=h;ultima=h;geral(muda);$('preto').className='';poe()}
+ var h=cena(T.q);clima(T.q);if(h==ultima){geral();poe();return}
+ var fun=/bg" src="([^"]{0,400})/,muda=(h.match(fun)||[])[1]!=(ultima.match(fun)||[])[1],cam=CAM,novoDia=!titulo&&S.cap>0&&S.day!=diaVisto,cp=titulo?'':capitulo();
+ if(!titulo&&S.cap==1&&!diaVisto)cp=CAPS[1];if(S.view.id=='v1'&&S.cap==5)cp=CAPS[5];
+ function troca(){CAM=cam;$('palco').innerHTML=h;ultima=h;geral(muda);$('preto').className='';ocupado=0;poe()}
  var f=usadas.some(function(n){return !pronto[n]});
- if(muda||f){para();seq=null;$('preto').className='on';if(f)$('leg').textContent='';carrega(usadas.slice(),function(){setTimeout(troca,muda?200:0)})}else troca()}
-$('app').addEventListener('click',function(e){var x=e.target;while(x&&x!==this&&x.tagName!='BUTTON')x=x.parentNode;
- if(!x||x===this){toque();return}if(x.disabled)return;if(x.id=='dia'){S.view={t:'menu'};tela();return}
- if($('preto').className)return;if(apaga)apaga--;var f=ops[+x.getAttribute('data-i')];if(f){f();tela()}});
+ if(muda||f||novoDia||cp){para();seq=null;ocupado=1;$('ops').className='nao';$('leg').textContent='';$('quem').textContent='';$('tit').textContent='';$('chips').innerHTML='';$('alvo').className='';$('preto').className='on';var esp=1,go=function(){if(--esp==0)troca()};
+  if((novoDia||cp)&&S.view.t!='criar'){esp++;diaVisto=S.day;cartao(S.view.id=='v1'?'Belém-Brasília':'Dia '+S.day,cp,go)}
+  carrega(usadas.slice(),function(){setTimeout(go,muda?240:0)})}else troca()}
+$('app').addEventListener('click',function(ev){ligaSom();if(AC&&AC.state=='suspended')AC.resume();var x=ev.target;while(x&&x!==this&&x.tagName!='BUTTON')x=x.parentNode;
+ if(ocupado)return;if(!x||x===this){toque();return}if(x.disabled)return;som('clique');if(x.id=='dia'){S.view={t:'menu'};tela();return}
+ clearTimeout(prazo);if(apaga)apaga--;var f=ops[+x.getAttribute('data-i')];if(!f)return;var lut=S.view.t=='luta';f();
+ var an=lut?(S.L&&S.L.an||S.view.an):null;if(an){if(S.L)S.L.an=null;delete S.view.an;ocupado=1;$('ops').className='nao';$('leg').textContent='';$('hud').innerHTML=hud();if($('alvo').querySelector('i')&&S.L&&!an.cai)$('alvo').querySelector('i').style.width=Math.max(0,S.L.hp)+'%';else if($('alvo').querySelector('i'))$('alvo').querySelector('i').style.width='0%';anima(an,function(){ocupado=0;tela()});return}tela()});
 document.addEventListener('keydown',function(e){if((e.key==' '||e.key=='Enter')&&seq&&document.activeElement.tagName!='BUTTON'){e.preventDefault();toque()}});
-window.addEventListener('resize',function(){geral(1)});
-/* depois da primeira cena, busca o resto aos poucos */
-function resto(){var l=Object.keys(M).concat(['casa0','casa1','casa2','casa3','noite0','noite1','noite2','noite3','rua','ruan','mercado','farmacia','posto','ferro','delegacia','mata','estrada','ponte','radio','porta','lab']),c=S.casa;l.sort(function(a,b){function k(n){return /^[hH]\d/.test(n)&&n.charAt(1)!=c?1:0}return k(a)-k(b)});
- (function vai(){var n=l.splice(0,3);if(n.length)carrega(n,vai)})()}
-function inicia(d){var s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem('osilencio'))}catch(e){}S=s&&s.v==1&&s.view?s:novo();conserta();if(!M)return;
- if(window.SIM)return;var T=monta(),x=cena(T.q||{s:'casa'});carrega(usadas.slice(),function(){tela();setTimeout(resto,600)},function(k){$('leg').textContent='Carregando o jogo '+Math.round(k*100)+'%'})}
+function mede(){if(cv){cv.width=$('cena').clientWidth;cv.height=$('cena').clientHeight}geral(1)}
+window.addEventListener('resize',mede);
+/* piscar de olhos e coração quando a vida está baixa */
+function pisca(){var l=document.querySelectorAll('#palco [data-a]'),e=l[Math.floor(Math.random()*l.length)];if(e&&e.querySelector('.bb')&&!e.classList.contains('fl')){e.classList.add('pi');setTimeout(function(){e.classList.remove('pi')},130)}setTimeout(pisca,700+Math.random()*1900)}
+function resto(){var h='P'+S.per,l=Object.keys(M).concat(FUNDOS).filter(function(n){return !/^[pP]\d/.test(n)||n.slice(0,2).toLowerCase()==h.toLowerCase()&&(/^P/.test(n)||n.charAt(2)==S.roupa)});(function vai(){var n=l.splice(0,3);if(n.length)carrega(n,vai)})()}
+var FUNDOS=['casa0','casa1','casa2','casa3','noite0','noite1','noite2','noite3','rua','ruan','mercado','farmacia','posto','ferro','delegacia','mata','estrada','ponte','radio','porta','lab','hospital','escola','represa','igreja'];
+function inicia(d){var s=d&&d.S;if(s)titulo=0;if(!s)try{s=JSON.parse(localStorage.getItem('osilencio'))}catch(e){}S=s&&s.v==1&&s.view?s:novo();conserta();if(S.view.t=='luta'&&!S.L)S.view={t:'base'};if(S.view.t!='intro')diaVisto=S.day;if(window.SIM)return;
+ cv=$('clima');cx=cv.getContext('2d');mede();if(!calmo){pinta();setTimeout(pisca,2000)}
+ var T=monta();cena(T.q||{s:'casa'});carrega(usadas.slice(),function(){tela();setTimeout(resto,900)},function(k){$('leg').textContent='Carregando o jogo '+Math.round(k*100)+'%'})}
 if(!window.SIM){var H=window.claude&&window.claude.hot;
 if(H&&H.snapshot)H.snapshot(function(){return {S:S}});
 if(H&&H.ready)H.ready(inicia);else inicia(H&&H.data)}
