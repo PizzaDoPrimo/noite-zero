@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Noite Zero</title>
+<meta name="claude:search" content="Jogo de sobrevivência apocalíptica por escolhas, em português, passado no Brasil. O jogador decide o que fazer em cada situação, controla fome, sede e mantimentos, consegue armas, veículos e casas, e segue um sinal de rádio rumo ao Norte. Visual noturno ilustrado em verde-escuro, com fungos brilhantes. Também: aventura de texto, RPG de decisões, jogo de zumbi.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Condensed:wght@600;800&display=swap">
+<style>
+/* Paleta única (noite): petróleo domina, osso apoia, ferrugem = perigo; verde-esporo só no fungo e no que cresce */
+:root{color-scheme:dark;--bg:#0e2321;--pan:#173330;--pan2:#21443f;--ink:#f3ead7;--sub:#b3c4b8;--red:#f0643f;--spore:#cbe36a;--line:#33594f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:400 17px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",Arial,sans-serif;font-weight:800;line-height:1.05;margin:0}
+p{margin:0;max-width:66ch}
+button{font:600 17px/1.25 Barlow,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:6px;min-height:48px;padding:11px 14px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--spore);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default;border-color:var(--line)}
+button small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
+button.go{background:var(--ink);color:#14231f;border-color:var(--ink);text-align:center;width:100%}
+button.go small{color:#4a5a50}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:100vh;display:flex;flex-direction:column}
+#cena{position:relative;height:37vh;min-height:215px;max-height:430px;overflow:hidden;background:#17403b}
+#cena svg{display:block;width:100%;height:100%}
+#topo{position:absolute;top:0;left:0;right:0;padding:12px 16px;display:flex;justify-content:space-between;align-items:flex-start;font:800 26px/1 "Saira Condensed","Arial Narrow",Arial,sans-serif;text-shadow:0 1px 6px #0e2321}
+#topo span:last-child{font-size:19px;text-align:right}
+#painel{flex:1;width:100%;max-width:760px;margin:0 auto;padding:14px 16px 32px}
+#hud{margin-bottom:16px}
+.bars{display:flex;margin:0 -5px}
+.bars>div{flex:1;margin:0 5px;font-size:14px;color:var(--sub)}
+.bars b{float:right;color:var(--ink)}
+.bar{height:9px;background:#0a1918;border-radius:5px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.low b{color:var(--red)}.low .bar i,.risk .bar i{background:var(--red)}
+.inv{display:flex;flex-wrap:wrap;margin:10px -4px 0;font-size:14px;color:var(--sub)}
+.inv span{margin:0 4px;white-space:nowrap;padding:2px 0;width:calc(25% - 8px)}
+.inv b{color:var(--ink);font-size:16px}
+#txt h2{font-size:32px;margin-bottom:8px}
+#txt p+p{margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;margin:12px -3px 0}
+.chips span{margin:3px;padding:3px 10px;border-radius:4px;background:var(--pan2);font-weight:600;font-size:15px}
+.chips .bad{background:#5b2417;color:#ffe1d6}
+#ops{margin-top:18px}
+#ops button{display:block;width:100%;margin-bottom:10px}
+#ops h3{font-size:21px;margin:20px 0 9px}
+.duo{display:flex;flex-wrap:wrap;margin:0 -5px}
+#ops .duo button{width:calc(50% - 10px);margin:0 5px 10px}
+#ops button.quiet{background:none;border-color:transparent;color:var(--sub);text-align:center;font-weight:500;font-size:15px}
+.posse{color:var(--sub);font-size:16px;margin-top:8px!important}
+.posse b{color:var(--ink);font-weight:600}
+@media(min-width:1000px){#app{flex-direction:row}#cena{width:54%;height:31vw;max-height:none;position:sticky;top:28px;margin:28px 0 28px 28px;border-radius:8px}#painel{width:46%;padding:28px 36px 40px}.inv span{width:auto;margin-right:16px}}
+.sway{animation:sway 3.5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes sway{from{transform:translateX(-4px)}to{transform:translateX(5px)}}
+</style>
+<div id="app">
+ <div id="cena"><div id="desenho" style="height:100%"></div><div id="topo"><span id="dia">Noite Zero</span><span id="onde"></span></div></div>
+ <main id="painel"><div id="hud"></div><div id="txt" aria-live="polite"><h2>Noite Zero</h2><p>Carregando o jogo.</p></div><div id="ops"></div></main>
+</div>
+<script>
+/* ===== REGRAS E HISTÓRIA (sem nada de tela aqui) ===== */
+var ARMAS=['Mãos vazias','Faca','Facão','Pistola','Espingarda'];
+var CARROS=['A pé','Bicicleta','Moto','Caminhonete','Carro-forte'];
+var CASAS=['Quitinete','Casa com muro','Chácara','Fazenda fortificada'];
+var NOMES={hp:'Vida',fome:'Comida no corpo',sede:'Água no corpo',food:'Latas',fresh:'Comida fresca',water:'Garrafas',med:'Remédio',ammo:'Munição',fuel:'Gasolina',scrap:'Sucata',ppl:'Companheiros',noise:'Barulho',def:'Barricada',sig:'Pista do rádio'};
+var S;
+function novo(){return {v:1,day:20,hp:100,fome:70,sede:65,food:3,fresh:0,water:2,med:1,ammo:0,fuel:0,scrap:2,ppl:0,noise:0,def:0,sig:0,arma:0,carro:0,casa:0,en:2,dog:0,dossie:0,rec:[],vistos:{},nextSig:25,fc:0,ctx:null,view:{t:'intro'}}}
+function P(p){return Math.random()<p}
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function poder(){var a=S.arma;if(a>2&&S.ammo<1)a=2;return a}
+function luta(d){return P(clamp(.38+poder()*.13+S.ppl*.05-(d||0),.08,.95))}
+function tiro(fx){if(S.arma>2&&S.ammo>0){fx.ammo=(fx.ammo||0)-1;fx.noise=(fx.noise||0)+2}return fx}
+function golpe(){return S.arma>2&&S.ammo>0?'Você atira':['Você luta no braço','Você usa a faca','Você usa o facão'][poder()]}
+/* aplica efeitos e devolve as etiquetas */
+function aplica(fx){var c=[],k,v,o;for(k in fx){v=fx[k];
+ if(k=='arma'){if(v>S.arma){S.arma=v;c.push(['Nova arma: '+ARMAS[v],1])}else{S.scrap+=2;c.push(['Sucata +2',1])}continue}
+ if(k=='carro'){if(v>S.carro){S.carro=v;c.push(['Novo veículo: '+CARROS[v],1])}else{S.fuel+=2;c.push(['Combustível +2',1])}continue}
+ if(k=='casa'){S.casa=v;c.push(['Nova casa: '+CASAS[v],1]);continue}
+ if(k=='dog'){S.dog=v;if(v)c.push(['Caramelo entrou no grupo',1]);continue}
+ if(k=='dossie'){S.dossie=1;c.push(['Documento da Verdane',1]);continue}
+ o=S[k];S[k]=clamp(o+v,0,k=='hp'||k=='fome'||k=='sede'?100:k=='noise'?10:k=='ppl'?6:k=='def'?5:99);v=S[k]-o;
+ if(v)c.push([NOMES[k]+' '+(v>0?'+':'−')+Math.abs(v),k=='noise'?v<0:v>0])}
+ return c}
+
+/* Eventos: s=cena, n=Ocos na cena, o=opções [texto, resultado(), exigência, dica] */
+var EV={
+barulho:{s:'casa',n:1,t:'Um barulho lá fora',x:'Goiânia, dia 20. Você está trancado na quitinete desde a Noite Zero. Alguma coisa derrubou a lata de lixo no corredor do prédio. Depois, silêncio.',o:[
+ ['Sair para ver',function(){return P(.7)?['Era um cachorro caramelo, magro, revirando o lixo. Ele abana o rabo sem latir, como se soubesse a regra. Você ganhou um amigo.',{dog:1,food:-1}]:['Era um Oco. Ele vira a cabeça na direção da sua respiração. Você bate a porta a tempo, mas ele te arranha o braço.',{hp:-14,noise:1}]}],
+ ['Ficar em casa',function(){return['Você prende a respiração. Os passos arrastados vão embora. De manhã, encontra uma mochila largada no corredor.',{food:1,water:1}]}]]},
+sinal1:{s:'radio',t:'A voz no rádio',x:'O radinho de pilha chia e uma mulher fala: "Se você está ouvindo, não coma nada fresco. Venha para o Norte. Siga a Belém-Brasília." O sinal vai sumir logo.',o:[
+ ['Aumentar o volume e anotar tudo',function(){return['Você anota a primeira pista: a BR-153, no sentido do Tocantins. Lá fora, alguma coisa também ouviu.',{sig:1,noise:3}]}],
+ ['Colar o ouvido, bem baixinho',function(){return P(.65)?['Entre os chiados, você entende: BR-153, sentido Tocantins. Ninguém mais escutou.',{sig:1}]:['O chiado engole a voz. Você vai ter que esperar a próxima transmissão.',{}]}]]},
+sinal2:{s:'radio',t:'A frequência mudou',x:'A mulher voltou, agora com pressa: "Eles acham que estou morta. Preciso de gente que comeu da Safra Eterna e não virou." Ela começa a ditar números.',o:[
+ ['Subir no telhado para pegar melhor o sinal',function(){return P(.7)?['Lá de cima, o sinal fica limpo. São coordenadas perto de Palmas.',{sig:1}]:['Você pega as coordenadas, perto de Palmas, mas escorrega na telha solta.',{sig:1,hp:-16,noise:1}]}],
+ ['Gastar sucata numa antena',function(){return['Um cabide, fio de cobre e paciência. A voz sai nítida: coordenadas perto de Palmas.',{sig:1,scrap:-3}]},{scrap:3}],
+ ['Desligar. Ela pode estar mentindo',function(){return['Você desliga. Mas a pergunta fica: você também comeu da Safra Eterna. Por que não virou?',{}]}]]},
+sinal3:{s:'radio',t:'O nome dela',x:'"Meu nome é Helena Prado. Eu criei o fungo na Verdane. O laboratório fica no Jalapão, embaixo das dunas. Tragam combustível. E não confiem na..." O sinal corta.',o:[
+ ['Marcar o Jalapão no mapa',function(){return['Agora você sabe para onde ir. Só falta um veículo a motor, 8 de combustível e 6 latas para a viagem.',{sig:1}]}],
+ ['Responder pelo rádio',function(){return P(.5)?['Ela responde sussurrando: "Procure o caminhão da Verdane. Leia tudo antes de vir." O Jalapão está marcado no mapa.',{sig:1}]:['Ninguém responde, mas o apito do rádio ecoa pela rua. Você marca o Jalapão no mapa.',{sig:1,noise:3}]}]]},
+porta:{s:'porta',t:'Três batidas na porta',x:'"Moço, pelo amor de Deus. Tô com meu menino aqui." A voz é baixa, de quem conhece a regra do silêncio.',o:[
+ ['Abrir a porta',function(){return P(.65)?['É a Dona Neide e o neto dela. Ela foi enfermeira por trinta anos e traz uma maleta.',{ppl:1,med:1,food:-1}]:['Não tem menino nenhum. Dois homens entram e levam o que conseguem carregar.',{food:-3,water:-2,hp:-10}]}],
+ ['Dar comida pela fresta, sem abrir',function(){return['Uma mão pequena pega a lata. "Deus lhe pague." No dia seguinte, tem um saco de peças na sua porta.',{food:-1,scrap:4}]},{food:1}],
+ ['Ficar em silêncio',function(){return['Os passos se afastam. Você demora muito para dormir.',{}]}]]},
+carrosom:{s:'rua',n:3,t:'O carro de som',x:'Um carro de som disparou sozinho na esquina, tocando propaganda de farmácia no volume máximo. Todos os Ocos do bairro estão indo para lá.',o:[
+ ['Aproveitar a distração e saquear as casas vazias',function(){return P(.7)?['A rua ficou livre como nunca. Você entra em três casas e sai com os braços cheios.',{food:3,water:2,scrap:2}]:['A bateria do carro acabou cedo demais. Você volta correndo com eles atrás.',{food:1,hp:-20}]}],
+ ['Ir até o carro e pegar a bateria',function(){return luta(.05)?[golpe()+' para abrir caminho, arranca os fios e o silêncio volta. Bateria e caixas de som viram peças.',tiro({scrap:6})]:['Tinha mais deles do que você contou. Você escapa por pouco.',tiro({hp:-28,scrap:1})]}],
+ ['Trancar tudo e esperar',function(){return['A propaganda toca por quatro horas. Quando para, a rua está quieta de novo.',{noise:-2}]}]]},
+feira:{s:'mata',t:'A feira que cresceu sozinha',x:'Na praça da feira, mandioca, tomate e pimentão brotaram pelo asfalto. Tudo lindo, enorme e com um brilho esverdeado.',o:[
+ ['Colher bastante',function(){return['Você enche duas sacolas. Cheira muito bem, talvez bem demais.',{fresh:4}]}],
+ ['Colher só um pouco',function(){return['Melhor ter e não precisar.',{fresh:2}]}],
+ ['Queimar tudo',function(){return['O fogo estala alto e solta uma fumaça doce. No meio das cinzas, sobra um galão de combustível de uma barraca.',{fuel:2,noise:2}]}]]},
+rojao:{s:'rua',n:2,t:'Caixa de rojão',x:'Numa casa abandonada, você acha uma caixa de rojões que sobrou da festa junina. Barulho puro, na sua mão.',o:[
+ ['Soltar longe de casa para atrair os Ocos',function(){return P(.75)?['O céu estoura do outro lado do bairro. Os Ocos vão todos para lá e a sua rua esvazia.',{noise:-5}]:['O pavio queima rápido demais e estoura perto de você.',{hp:-15,noise:3}]}],
+ ['Abrir e aproveitar a pólvora',function(){return['Com cuidado, dá para recarregar cartuchos.',{ammo:4}]}]]},
+crianca:{s:'mercado',n:1,t:'Preso no mercadinho',x:'Um rapaz está em cima da geladeira de um mercadinho, com um Oco parado embaixo. Ele te vê e faz sinal de silêncio.',o:[
+ ['Enfrentar o Oco',function(){return luta(0)?[golpe()+' e o Oco cai. O rapaz se chama Tião, é mecânico e quer ir com você.',tiro({ppl:1,scrap:2})]:['O Oco é mais rápido do que parecia. O rapaz foge e você também, machucado.',tiro({hp:-24})]}],
+ ['Jogar uma lata para longe',function(){return P(.8)?['A lata rola pelo corredor e o Oco vai atrás. Tião desce sem um ruído e decide ficar com você.',{food:-1,ppl:1}]:['O Oco nem liga para a lata. Você precisa sair correndo.',{food:-1,hp:-10}]},{food:1}],
+ ['Ir embora',function(){return['Você se afasta devagar e não olha para trás.',{}]}]]},
+chuva:{s:'casa',t:'Chuva de verdade',x:'Depois de meses, cai um temporal. O barulho no telhado cobre qualquer som. Hoje os Ocos estão surdos.',o:[
+ ['Colocar baldes e panelas na laje',function(){return['Água limpa, de graça, caindo do céu.',{water:5}]}],
+ ['Aproveitar o barulho para buscar comida',function(){return P(.8)?['Você anda no meio da rua pela primeira vez em semanas. Ninguém te escuta.',{food:4,water:1,noise:-2}]:['A enxurrada te derruba e leva parte do que você achou.',{food:1,hp:-12}]}]]},
+bando:{s:'rua',t:'Pedágio',x:'Três pessoas armadas fecharam a sua rua com um sofá e uma geladeira. "Aqui tem pedágio, parceiro. Duas latas e uma água."',o:[
+ ['Pagar',function(){return['"Bom fazer negócio com gente educada." Eles te deixam em paz.',{food:-2,water:-1}]},{food:2,water:1}],
+ ['Mostrar a arma e encarar',function(){return P(.55+S.arma*.05)?['Você não pisca. Eles olham para a arma, olham um para o outro e largam o posto com tudo dentro.',{food:3,ammo:2}]:['Eles não acreditam no blefe. Um tiro passa de raspão.',{hp:-26,noise:3}]},{arma:3}],
+ ['Dar a volta pelo córrego',function(){return P(.6)?['Fede, mas funciona. No caminho, você acha um botijão de peças.',{scrap:3}]:['O córrego está mais fundo do que parece. Você perde parte da mochila.',{water:-2,food:-1}]}]]},
+caminhao:{s:'estrada',t:'O caminhão da Verdane',x:'Um caminhão branco tombado na marginal, com o logo de folha da Verdane. O baú está trancado e a cabine, aberta.',o:[
+ ['Forçar o baú',function(){return P(.75)?['Dentro há galões e uma pasta marcada "Fase 2". Os papéis dizem que o fungo não falhou: ele obedece a um sinal de rádio. A Noite Zero foi um teste.',{dossie:1,fuel:3,noise:2}]:['O alarme do baú dispara. Você agarra a pasta e corre.',{dossie:1,noise:5,hp:-12}]}],
+ ['Procurar só na cabine',function(){return['Um kit de primeiros socorros e um mapa do Jalapão com uma cruz vermelha.',{med:2}]}],
+ ['Tirar o combustível do tanque',function(){return['Mangueira, sopro, gosto horrível na boca. Valeu a pena.',{fuel:5}]}]]},
+arma:{s:'casa',t:'O cofre do vizinho',x:'O vizinho do 302 vivia falando de um cofre. A porta dele está aberta. Ele também está lá dentro, parado, virado para a parede.',n:1,o:[
+ ['Entrar na ponta dos pés',function(){return P(.6)?['O segredo era a data do título do time dele, em cima da mesa. Dentro, uma pistola.',{arma:3,ammo:4}]:['A tábua range. Ele vira.',{hp:-22,noise:1,ammo:1}]}],
+ ['Dar fim no vizinho primeiro',function(){return luta(0)?[golpe()+'. Depois, com calma, você abre o cofre: uma pistola.',tiro({arma:3,ammo:4})]:['Ele era grande em vida e continua grande agora. Você foge.',tiro({hp:-26})]}],
+ ['Fechar a porta e deixar quieto',function(){return['Você encosta a porta e prende com um armário.',{def:1}]}]]},
+moto:{s:'rua',t:'Moto de entrega',x:'Uma moto de entregador está caída na calçada, com a chave no contato e o baú fechado.',o:[
+ ['Dar a partida',function(){return P(.65)?['Pega na terceira tentativa. O ronco acorda a rua inteira, mas agora você tem uma moto.',{carro:2,fuel:2,noise:3}]:['O motor engasga alto três vezes e morre. Eles ouviram.',{noise:4,hp:-10,scrap:2}]}],
+ ['Empurrar até em casa',function(){return P(.75)?['Cansativo e silencioso. Você conserta em casa e ela funciona.',{carro:2,fome:-15,sede:-12}]:['A roda está travada. Você leva só as peças boas.',{scrap:4,fome:-8}]}],
+ ['Abrir só o baú',function(){return['Uma pizza de vinte dias, que fica lá, e duas garrafas de água.',{water:2}]}]]},
+igreja:{s:'rua',n:2,t:'O sino da igreja',x:'O sino toca sozinho com o vento e está juntando Ocos na sua rua. Alguém precisa subir lá.',o:[
+ ['Subir na torre e amarrar o sino',function(){return P(.7)?['Silêncio, enfim. Na sacristia, você acha doações: latas e cobertores.',{food:3,noise:-3}]:['O degrau podre cede. Você amarra o sino, mas paga caro.',{hp:-18,noise:-2}]}],
+ ['Deixar tocar e reforçar a porta',function(){return['Você prega tábuas a cada badalada, para ninguém ouvir o martelo.',{def:1,noise:2,scrap:-1}]}]]},
+febre:{s:'casa',t:'Febre',x:'Você acorda queimando. Pode ser gripe, pode ser a água, pode ser o fungo acordando em você.',o:[
+ ['Tomar remédio',function(){return['A febre baixa em algumas horas.',{med:-1,hp:5}]},{med:1}],
+ ['Beber muita água e descansar',function(){return P(.6)?['Você sua a noite toda e acorda melhor.',{water:-1,sede:20}]:['A febre passa, mas te deixa fraco.',{water:-1,hp:-15}]},{water:1}],
+ ['Ignorar e seguir o dia',function(){return P(.4)?['Passou sozinha. Você teve sorte.',{}]:['Você desmaia no meio da tarde.',{hp:-22,sede:-15}]}]]},
+irma:{s:'porta',t:'A voz conhecida',x:'Do outro lado da porta, alguém fala o seu nome com a voz da sua irmã. Ela morava em Belém, a dois mil quilômetros.',o:[
+ ['Abrir',function(){return P(.35)?['É ela. Magra, viva, com uma mochila de soldado. Vocês se abraçam sem dizer nada.',{ppl:1,ammo:3,food:1}]:['É um Oco. Eles estão aprendendo a imitar vozes.',{hp:-25,noise:1}]}],
+ ['Perguntar uma coisa que só ela sabe',function(){return P(.35)?['Ela responde certo, chorando baixinho. Você abre a porta.',{ppl:1,ammo:3,food:1}]:['A voz repete o seu nome, igualzinho, de novo e de novo. Você não abre.',{}]}],
+ ['Não responder',function(){return['A voz chama até amanhecer. Você nunca vai ter certeza.',{}]}]]},
+exercito:{s:'estrada',t:'Barreira abandonada',x:'O bloqueio do exército na saída para Anápolis está vazio. Barracas, caixotes, e uma sirene ligada a um fio esticado no chão.',o:[
+ ['Cortar o fio e entrar',function(){return P(.55+(S.arma?.15:0))?['O fio cai mole. Lá dentro, uma espingarda e munição.',{arma:4,ammo:5}]:['A sirene grita por dez segundos. É tempo demais.',{noise:6,hp:-15,ammo:2}]}],
+ ['Pegar só o que está do lado de fora',function(){return['Rações militares e um galão.',{food:3,water:1,fuel:1}]}],
+ ['Observar de longe até ter certeza',function(){return['Vazio mesmo. Você junta ferragens da cerca.',{scrap:5}]}]]},
+troca:{s:'porta',t:'O homem da carroça',x:'Um senhor de chapéu passa devagar, com as rodas da carroça enroladas em pano. "Troco de tudo. Só não troco prosa alta."',o:[
+ ['Trocar 5 de sucata por 4 latas',function(){return['"Essa feijoada é de antes. Pode comer sem medo."',{scrap:-5,food:4}]},{scrap:5}],
+ ['Trocar 3 latas por 2 remédios',function(){return['"Isso aí vale ouro, viu?"',{food:-3,med:2}]},{food:3}],
+ ['Trocar 2 remédios por 6 de combustível',function(){return['"Vai viajar, é? Então vai com Deus."',{med:-2,fuel:6}]},{med:2}],
+ ['Só conversar',function(){return['Ele conta que o Norte ainda tem gente. E te deixa uma garrafa de água.',{water:1}]}]]},
+cao:{s:'rua',t:'O caramelo',x:'Um cachorro caramelo te segue há dois quarteirões, sem latir. Está só pele e osso.',se:function(){return !S.dog},o:[
+ ['Dividir uma lata com ele',function(){return['Ele come em três segundos e decide que mora com você. À noite, fica de guarda.',{food:-1,dog:1}]},{food:1}],
+ ['Espantar',function(){return['Ele senta e fica te olhando ir embora.',{}]}]]},
+helicoptero:{s:'estrada',t:'Helicóptero',x:'Um helicóptero branco passa baixo e solta uma caixa de paraquedas perto da pista. Os Ocos já estão indo para o barulho.',n:2,o:[
+ ['Correr até a caixa',function(){return P(.5+S.carro*.08)?['Você chega primeiro. Tem latas, água e remédio, e o logo da Verdane na tampa.',{food:3,water:2,med:1}]:['Eles chegam junto com você. Você sai com um corte e quase nada.',{hp:-24,water:1}]}],
+ ['Esperar escurecer',function(){return P(.55)?['Sobrou metade da caixa.',{food:2,water:1}]:['Alguém já levou tudo.',{}]}]]},
+grupo:{s:'casa',t:'Briga no grupo',x:'Sumiu comida da despensa. Todo mundo olha para todo mundo e as vozes começam a subir.',se:function(){return S.ppl>1},o:[
+ ['Dividir uma lata extra e acalmar',function(){return['De barriga cheia, ninguém briga. E alguém devolve o que pegou.',{food:1,fome:10}]},{food:1}],
+ ['Expulsar quem você acha que foi',function(){return['Ele sai sem dizer nada. Você nunca descobre se estava certo.',{ppl:-1,food:1}]}],
+ ['Mandar todo mundo calar a boca',function(){return['Eles calam. Mas foi você quem gritou.',{noise:4}]}]]},
+/* viagem final */
+v1:{s:'estrada',n:2,t:'Belém-Brasília',x:'Você deixa Goiânia para trás. Perto de Porangatu, um engavetamento de carretas fecha a BR-153, e há Ocos entre os caminhões.',o:[
+ ['Acelerar pelo acostamento',function(){return P(.5+S.carro*.1)?['O veículo raspa numa carreta e passa.',{fuel:-1},'v2']:['Um pneu estoura e você perde horas consertando no escuro.',{hp:-22,fuel:-2},'v2']}],
+ ['Passar empurrando, em silêncio',function(){return P(.75)?['Metro por metro, sem respirar. Eles não percebem.',{fome:-15,sede:-15},'v2']:['Uma porta bate. Você precisa abrir caminho na força.',tiro({hp:-20}),'v2']}]]},
+v2:{s:'estrada',t:'Gurupi, meia-noite',x:'Uma cidade inteira acesa. Tem luz nos postes, música baixinha e gente dançando na praça. Um menino te chama com a mão.',o:[
+ ['Parar e pedir abrigo',function(){return S.dog?['O Caramelo rosna. Você olha de novo: ninguém pisca, e a música é uma só nota. Você dá ré bem devagar.',{},'v3']:['Quando você desce, a música para. Todos viram a cabeça ao mesmo tempo.',{hp:-25,food:-1},'v3']}],
+ ['Passar direto, com o farol apagado',function(){return['Pelo retrovisor, você vê todos pararem de dançar e acompanharem o seu carro com a cabeça.',{},'v3']}]]},
+v3:{s:'ponte',n:2,t:'A ponte de Palmas',x:'Sobre o lago, a ponte está cheia deles, parados, como se esperassem uma ordem. Do outro lado começa a estrada para o Jalapão.',o:[
+ ['Buzinar e atrair todos para uma ponta',function(){return P(.65)?['Eles vêm como uma onda. No último segundo, você acelera pelo vão que abriram.',{fuel:-1},'v4']:['Vieram mais do que cabia na ponte. Você passa, mas não inteiro.',{hp:-30},'v4']}],
+ ['Abrir caminho lutando',function(){return luta(.05)?[golpe()+', um por um, até o fim da ponte.',tiro({hp:-6}),'v4']:['Você chega ao outro lado se arrastando.',tiro({hp:-32}),'v4']}],
+ ['Procurar uma canoa e atravessar por baixo',function(){return['Com o veículo escondido, você rema em silêncio e segue numa moto velha do outro lado.',{fome:-20,sede:-15,food:-1},'v4']}]]},
+v4:{s:'lab',t:'Embaixo das dunas',x:'O laboratório existe. Helena Prado abre a porta, com os olhos fundos. "Você comeu da Safra Eterna e não virou. O seu sangue desliga o fungo. Mas a Verdane vem buscar o transmissor hoje." Atrás dela, a antena pisca.',o:[
+ ['Mostrar a pasta "Fase 2" e exigir a verdade',function(){return['',{},'fim:cura']},{dossie:1},'Precisa do documento da Verdane'],
+ ['Doar o sangue e confiar nela',function(){return['',{},'fim:segunda']}],
+ ['Destruir o transmissor',function(){return['',{},'fim:antena']}],
+ ['Ir embora e viver em paz',function(){return['',{},'fim:estrada']}]]}
+};
+var FINS={
+cura:['A cura','Helena lê a pasta e chora. Ela não sabia do teste. Juntos, vocês invertem o transmissor e espalham a cura pelo mesmo sinal que causou tudo. Às 3h17, no país inteiro, milhões de pessoas piscam os olhos e perguntam que dia é hoje.','Melhor final'],
+segunda:['A segunda safra','O seu sangue funciona. Só que os helicópteros chegam antes, e a Verdane não quer curar ninguém: quer que obedeçam. Na semana seguinte, os Ocos começam a trabalhar nas lavouras, em fila, em silêncio. Se você soubesse da "Fase 2" antes de vir...','Final sombrio'],
+antena:['O último sinal','A antena cai na areia com um estrondo e, por todo o Brasil, os Ocos param. Eles não voltam ao que eram, mas também não caçam mais. Pela primeira vez em meses, alguém ri alto na rua e nada acontece.','Final de esperança'],
+estrada:['Poeira na estrada','Você agradece, enche os cantis e vai embora. No fundo do Jalapão, perto de um rio limpo, você levanta uma casa. O mundo continua quieto. Você aprendeu a gostar disso.','Final em paz']};
+var LUG={
+bairro:{n:'Casas do bairro',d:'Perigo baixo. Um pouco de tudo',r:.13,s:'rua',f:function(){return {food:R(0,2),water:R(1,2),scrap:R(0,2)}}},
+mercado:{n:'Mercado',d:'Perigo médio. Latas e água',r:.27,s:'mercado',f:function(){return {food:R(1,3),water:R(1,2),fresh:R(0,1)}}},
+farmacia:{n:'Farmácia',d:'Perigo médio. Remédio',r:.25,s:'farmacia',f:function(){return {med:R(1,3),water:R(1,2)}}},
+posto:{n:'Posto de gasolina',d:'Perigo médio. Combustível',r:.27,s:'posto',f:function(){return {fuel:R(2,4),water:R(0,2),food:R(0,1)}}},
+ferro:{n:'Ferro-velho',d:'Perigo baixo. Sucata e bicicleta',r:.17,s:'ferro',f:function(){var f={scrap:R(4,7)};if(S.carro<1&&P(.6))f.carro=1;return f}},
+delegacia:{n:'Delegacia',d:'Perigo alto. Armas e munição',r:.45,s:'delegacia',f:function(){var f={ammo:R(2,5)};if(S.arma<3&&P(.6))f.arma=3;else if(S.arma<4&&P(.35))f.arma=4;return f}}
+};
+var OBRAS=[
+{id:'faca',n:'Fazer uma faca',c:{scrap:2},se:function(){return S.arma<1},fx:{arma:1}},
+{id:'facao',n:'Afiar um facão',c:{scrap:5},se:function(){return S.arma==1},fx:{arma:2}},
+{id:'barr',n:'Reforçar a barricada',c:{scrap:3},se:function(){return S.def<5},fx:{def:2}},
+{id:'pic',n:'Consertar uma caminhonete',c:{scrap:12},se:function(){return S.carro<3},fx:{carro:3}},
+{id:'forte',n:'Montar um carro-forte',c:{scrap:22},se:function(){return S.carro==3},fx:{carro:4}},
+{id:'c1',n:'Mudar para uma casa com muro',d:'Mais segura à noite',c:{scrap:8},se:function(){return S.casa==0},fx:{casa:1}},
+{id:'c2',n:'Mudar para uma chácara',d:'Tem poço e mandioca: +1 água e +1 lata por dia',c:{scrap:14,carro:1},se:function(){return S.casa==1},fx:{casa:2}},
+{id:'c3',n:'Fundar uma fazenda fortificada',d:'+2 água e +2 latas por dia',c:{scrap:24,ppl:2},se:function(){return S.casa==2},fx:{casa:3}}
+];
+var VIAGEM={sig:3,carro:2,fuel:8,food:6};
+function pode(q){for(var k in q)if(S[k]<q[k])return false;return true}
+function nomeReq(k,v){return k=='arma'?ARMAS[v].toLowerCase():k=='carro'?(v==2?'veículo a motor':CARROS[v].toLowerCase()):k=='dossie'?'documento da Verdane':v+' de '+NOMES[k].toLowerCase()}
+function falta(q){var a=[];for(var k in q)if(S[k]<q[k])a.push(nomeReq(k,q[k]));return a.join(', ')}
+
+function mostra(t,x,fx,prox,cena){var c=aplica(fx||{});if(S.hp<=0)prox='morte';S.view={t:'res',h:t,x:x,c:c,prox:prox||'base',cena:cena||{s:'casa'}}}
+function escolhe(i){var e=EV[S.view.id],o=e.o[i];if(o[2]&&!pode(o[2]))return;var r=o[1](),p=r[2]||'base';
+ if(p.indexOf('fim:')==0){S.view={t:'fim',f:p.slice(4)};return}
+ mostra(e.t,r[0],r[1],p,{s:e.s,n:0});if(S.hp<=0)S.causa='Você não resistiu aos ferimentos.'}
+function vai(p){if(p=='morte'){S.view={t:'morte'};return}if(p=='dia'){amanhece();return}if(EV[p]){S.view={t:'ev',id:p};return}S.view={t:'base'}}
+function peso(){return Math.min(16,Math.floor((S.day-20)*.7))}
+function amanhece(){S.day++;S.en=2;var id;
+ if(S.sig<3&&S.day>=S.nextSig){id='sinal'+(S.sig+1);S.nextSig=S.day+6}
+ else{var l=[];for(var k in EV){if(/^(sinal|v\d|barulho)/.test(k)||S.rec.indexOf(k)>=0)continue;var e=EV[k];if(e.se&&!e.se())continue;if(k=='caminhao'&&(S.day<25||S.dossie))continue;if(k=='exercito'&&S.day<25)continue;if((k=='arma'||k=='moto'||k=='irma'||k=='exercito')&&S.vistos[k])continue;l.push(k)}
+  id=l[R(0,l.length-1)];if(!S.dossie&&S.day>=32&&S.rec.indexOf('caminhao')<0&&P(.4))id='caminhao'}
+ S.rec.push(id);if(S.rec.length>9)S.rec.shift();S.vistos[id]=1;S.view={t:'ev',id:id}}
+function usa(k){if(!S[k])return;S[k]--;S.msg='';
+ if(k=='food'){S.fome=clamp(S.fome+38,0,100);S.msg='Feijão gelado, direto da lata. Comida no corpo +38.'}
+ if(k=='water'){S.sede=clamp(S.sede+42,0,100);S.msg='Você bebe devagar. Água no corpo +42.'}
+ if(k=='med'){S.hp=clamp(S.hp+32,0,100);S.msg='O curativo segura. Vida +32.'}
+ if(k=='fresh'){S.fc++;S.fome=clamp(S.fome+45,0,100);if(P(.35)){S.hp-=14;S.msg='O fungo queima por dentro. Comida no corpo +45, vida −14.'+(S.fc>2?' Qualquer outra pessoa já teria virado Oco. Você, não.':'');if(S.hp<=0){S.causa='A comida fresca estava contaminada demais.';S.view={t:'morte'}}}else S.msg='Uma delícia. Comida no corpo +45.'+(S.fc>2?' Estranho: já era para você ter virado Oco.':'')}}
+function explora(l){S.ctx=l;S.view={t:'ida'}}
+function parte(m){var L=LUG[S.ctx],risco=L.r+.05+S.noise*.015+Math.min(.18,(S.day-20)*.006),fx=L.f(),n='';S.en--;S.msg='';
+ S.fome=clamp(S.fome-5,0,100);S.sede=clamp(S.sede-6,0,100);
+ if(m=='bike'){risco-=.05;n='A bicicleta desliza sem ruído. ';for(var b in fx)if(b!='carro'&&b!='arma'&&fx[b]&&P(.35))fx[b]++}
+ if(m=='carro'){fx.fuel=(fx.fuel||0)-1;for(var k in fx)if(k!='fuel'&&k!='carro'&&k!='arma'&&fx[k])fx[k]+=S.carro-1;fx.noise=2;risco+=.05;n='Com o veículo, cabe muito mais coisa. '}
+ if(P(risco)){S.pend=fx;S.view={t:'enc'};return}
+ mostra(L.n,n+['Prateleiras quase vazias, mas não totalmente.','Tudo quieto. Você entra, pega e sai.','Alguém passou por aqui antes, com pressa. Deixou coisa para trás.','Você anda na ponta dos pés e volta inteiro.'][R(0,3)],fx,'base',{s:L.s})}
+function encontro(i){var L=LUG[S.ctx],fx=S.pend,meio={},k;S.pend=null;for(k in fx)meio[k]=k=='carro'||k=='arma'||fx[k]<0||k=='noise'?fx[k]:Math.floor(fx[k]/2);
+ var r;if(i==0){r=luta(L.r>.4?.08:0)?[golpe()+' e o caminho fica livre. Você leva tudo.',tiro(fx)]:['Ele te derruba antes de você reagir. Você escapa sem nada.',tiro({hp:-R(18,28)-peso()})]}
+ else if(i==1){r=P(.62+(S.carro==1?.12:0))?['Você larga metade das coisas e corre sem olhar para trás.',meio]:['Você tropeça no meio-fio e ele te alcança.',{hp:-R(12,20)-peso()}]}
+ else r=P(.55+(S.dog?.1:0))?['Você prende a respiração atrás do balcão. Ele passa a um palmo do seu rosto e vai embora.',fx]:['O seu estômago ronca. Ele escuta.',{hp:-R(16,26)-peso()}];
+ mostra(L.n,r[0],r[1],'base',{s:L.s});if(S.hp<=0)S.causa='Você caiu buscando mantimentos: '+L.n.toLowerCase()+'.'}
+function obra(id){var o;OBRAS.forEach(function(q){if(q.id==id)o=q});if(!o||S.en<1||!o.se()||!pode(o.c))return;S.en--;S.scrap-=o.c.scrap;var antes={};for(var k in o.fx)antes[k]=o.fx[k];
+ mostra('Oficina',o.fx.casa?'Você leva o que cabe nos braços e fecha a porta nova por dentro. Um degrau a mais longe do chão.':'Com as mãos cortadas e a cabeça no lugar, você termina o serviço.',antes,'base',{s:'casa'});S.view.c.push(['Sucata −'+o.c.scrap,0])}
+function descansa(){if(S.en<1)return;S.en--;mostra('Descanso','Você deita com um olho aberto.',{hp:12,noise:-2},'base',{s:'casa'})}
+function dorme(){var t=['A noite passa quieta.'],fx={fome:-26,sede:-31},n=0;S.msg='';
+ var c=clamp(.08+S.noise*.06+Math.min(.2,(S.day-20)*.007)-(S.dog?.05:0)-S.casa*.02,.02,.7);
+ if(P(c)){n=3;if(P(clamp(.18+poder()*.12+S.def*.06+S.ppl*.05,0,.92))){t=[golpe()+' pela janela e eles recuam antes de entrar.'];tiro(fx)}
+  else{fx.hp=-Math.max(6,R(22,38)+peso()-S.casa*4-S.def*3);t=['Eles vieram atrás do barulho. A porta cedeu e você passou a noite lutando.'];if(S.def)fx.def=-1}}
+ else if(S.dog&&P(.2))t=['O Caramelo dorme na porta. Hoje você também dorme.'];
+ fx.noise=(fx.noise||0)-3;
+ if(S.casa>1){fx.food=S.casa-1;fx.water=S.casa-1;t.push(S.casa>2?'A horta protegida e o poço sustentam o grupo.':'O poço e a mandioca velha da chácara ajudam.')}
+ if(S.ppl){var g=Math.ceil(S.ppl/2);if(S.food+(fx.food||0)>=g){fx.food=(fx.food||0)-g;if(P(.55)){var a=['food','water','scrap'][R(0,2)];fx[a]=(fx[a]||0)+S.ppl;t.push('O grupo comeu e trouxe coisas da rua.')}else t.push('O grupo comeu com você.')}else{fx.ppl=-1;t.push('Sem comida para todos, alguém foi embora de madrugada.')}}
+ var f=S.fome+fx.fome,s=S.sede+fx.sede;
+ if(f<=0){fx.hp=(fx.hp||0)-28;t.push('A fome dói. Você precisa comer hoje.')}
+ if(s<=0){fx.hp=(fx.hp||0)-34;t.push('A sede racha a sua boca. Você precisa beber hoje.')}
+ if(f>40&&s>40&&!fx.hp)fx.hp=6;
+ S.causa=n&&fx.hp<-34?'Os Ocos entraram e você estava fraco demais.':s<=0?'Você morreu de sede.':f<=0?'Você morreu de fome.':'Os Ocos entraram durante a noite.';
+ mostra('Noite',t.join(' '),fx,'dia',{s:'casa',n:n,noite:1})}
+function viaja(){if(!pode(VIAGEM))return;S.msg='';aplica({fuel:-4,food:-3});S.view={t:'ev',id:'v1'}}
+</script>
+<script>
+/* ===== DESENHO ===== */
+function g(x,y,s,c,k){return '<g transform="translate('+x+' '+y+') scale('+s+')"'+(k?' class="'+k+'"':'')+'>'+c+'</g>'}
+function r(x,y,w,h,f,e){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+(e||'')+'/>'}
+function p(d,f,e){return '<path d="'+d+'" fill="'+f+'" '+(e||'')+'/>'}
+function c(x,y,a,f,e){return '<circle cx="'+x+'" cy="'+y+'" r="'+a+'" fill="'+f+'" '+(e||'')+'/>'}
+/* bonecos com os pés em 0,0 */
+function oco(x,y,s,i){return g(x,y,s,'<g class="sway" style="animation-delay:-'+(i*1.3)+'s">'+p('M-15 0 L-11 -48 L13 -48 L17 0 L6 0 L2 -32 L-5 0Z','#0b1a19')+p('M-19 -46 Q-23 -98 -5 -104 L10 -103 Q23 -94 19 -46Z','#122927')+p('M-18 -94 Q-34 -62 -27 -26 L-20 -28 Q-23 -62 -10 -86Z','#0b1a19')+p('M15 -94 Q33 -66 23 -22 L16 -24 Q22 -62 8 -86Z','#0b1a19')+c(5,-116,14,'#2b4a42')+p('M-13 -122 Q-8 -146 9 -142 Q26 -138 22 -119 Q4 -127 -13 -122Z','#cbe36a')+p('M-4 -134 a4 3 0 1 0 8 0 a4 3 0 1 0 -8 0 M9 -131 a3 2 0 1 0 6 0 a3 2 0 1 0 -6 0','#8fa844')+c(2,-114,2.4,'#f0643f')+c(12,-113,2.4,'#f0643f')+p('M-12 -78 Q-22 -86 -12 -92 Q-3 -86 -12 -78Z','#cbe36a')+'</g>')}
+function gente(x,y,s,cor){return g(x,y,s,p('M-13 0 L-10 -48 L11 -48 L14 0 L4 0 L1 -34 L-4 0Z','#1b2f35')+p('M-19 -44 Q-20 -96 -6 -100 L8 -100 Q21 -96 19 -44Z',cor)+p('M8 -100 Q21 -96 19 -44 L8 -44Z','#0e2321','opacity=".25"')+c(1,-114,14,'#9c6446')+p('M-14 -114 Q-16 -132 1 -132 Q18 -131 15 -114 Q8 -122 -14 -114Z','#21140f')+r(-26,-92,12,38,'#5a4632','rx="4"'))}
+function cao(x,y,s){return g(x,y,s,p('M-32 -34 Q0 -44 24 -36 L30 -12 L-30 -12Z','#d58b45')+r(-28,-16,7,16,'#b06f33')+r(-16,-16,7,16,'#d58b45')+r(14,-16,7,16,'#b06f33')+r(24,-16,7,16,'#d58b45')+p('M18 -40 Q18 -62 36 -62 Q48 -60 58 -48 Q56 -40 42 -39 L30 -30Z','#d58b45')+p('M24 -60 L20 -42 L31 -46Z','#8a5224')+c(57,-48,3,'#21140f')+c(41,-52,2.2,'#21140f')+p('M-31 -32 Q-48 -44 -42 -60 Q-38 -46 -26 -36Z','#d58b45'))}
+function cogu(x,y,s){return g(x,y,s,p('M-7 0 Q-3 -50 -8 -96 L10 -96 Q5 -50 11 0Z','#7f9a72')+p('M-48 -88 Q-40 -142 2 -144 Q44 -142 52 -88 Q0 -106 -48 -88Z','#cbe36a')+p('M2 -144 Q44 -142 52 -88 Q34 -96 18 -98 Q26 -124 2 -144Z','#98b24c')+c(-18,-118,6,'#edf5b5')+c(8,-126,5,'#edf5b5')+p('M-48 -88 Q0 -106 52 -88 Q0 -96 -48 -88Z','#5d7a4d'))}
+function predio(x,w,h,f,j){var o=p('M'+x+' 330 V'+(330-h)+' l'+w*.3+' '+-8+' l'+w*.2+' 14 l'+w*.5+' -10 V330Z',f),i,k;for(i=0;i<h/34-1;i++)for(k=0;k<w/22-1;k++)if((i*7+k*5+x)%4)o+=r(x+9+k*22,344-h+i*32,10,15,j);return o}
+function casaD(l,x,y){var a;
+ if(l==0)a=r(-85,-215,170,215,'#b9805d')+r(40,-215,45,215,'#8d5c43')+r(-93,-223,186,12,'#6d4635')+[0,1,2].map(function(i){return r(-68,-198+i*62,34,34,'#24423e')+r(-14,-198+i*62,34,34,i==1?'#ffd88a':'#24423e')+r(-70,-163+i*62,38,5,'#e0b18c')+r(-16,-163+i*62,38,5,'#e0b18c')}).join('')+r(48,-58,28,58,'#3a2620');
+ if(l==1)a=p('M-120 -96 L-20 -152 L104 -96Z','#a8482f')+r(-104,-98,192,98,'#e2c79a')+r(44,-98,44,98,'#b99a6e')+r(-80,-74,38,34,'#ffd88a')+p('M-61 -74 V-40 M-80 -57 H-42','none','stroke="#5a4632" stroke-width="4"')+r(-10,-72,34,72,'#5b3423')+r(-165,-46,140,46,'#cfd0bd')+r(60,-46,110,46,'#a9ae9d')+p('M-165 -46 l6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10 6 -10 6 10','none','stroke="#6d8a80" stroke-width="3"');
+ if(l==2)a=p('M-150 -88 L-100 -140 L90 -140 L140 -88Z','#a8482f')+p('M90 -140 L140 -88 L60 -88Z','#7d3221')+r(-126,-90,240,90,'#f0e2c4')+r(-126,-22,240,22,'#3f7f86')+r(-104,-70,34,36,'#ffd88a')+r(-46,-72,36,72,'#3f7f86')+r(14,-70,34,36,'#3f7f86')+r(66,-70,34,36,'#ffd88a')+[-140,-60,20,120].map(function(q){return r(q,-90,8,90,'#7a5638')}).join('')+r(180,-26,46,26,'#8b8d80')+r(184,-66,5,42,'#7a5638')+r(217,-66,5,42,'#7a5638')+p('M174 -64 L203 -86 L232 -64Z','#7d3221');
+ if(l==3)a=r(-200,-62,400,62,'#8a6a48')+[-190,-160,-130,-100,-70,70,100,130,160].map(function(q){return p('M'+q+' 0 V-74 l12 -14 l12 14 V0Z','#a5815a')}).join('')+p('M-110 -118 L-60 -168 L60 -168 L110 -118Z','#a8482f')+r(-90,-120,180,60,'#f0e2c4')+r(-70,-104,30,28,'#ffd88a')+r(38,-104,30,28,'#ffd88a')+r(-44,-72,88,72,'#5b3423')+p('M-44 -72 L44 0 M44 -72 L-44 0','none','stroke="#8a6a48" stroke-width="7"')+r(150,-200,8,200,'#6b4c30')+r(196,-200,8,200,'#6b4c30')+r(138,-218,78,38,'#8a6a48')+p('M130 -216 L177 -250 L224 -216Z','#7d3221');
+ return g(x,y,1,a)}
+function roda(x,a){return c(x,-a,a,'#0b1614')+c(x,-a,a*.45,'#94a39a')}
+function carroD(l,x,y,s){var a='';if(l==1)a='<g fill="none" stroke="#0b1614" stroke-width="4"><circle cx="-28" cy="-18" r="17"/><circle cx="30" cy="-18" r="17"/></g>'+p('M-28 -18 L-8 -44 L20 -44 L2 -18Z M20 -44 L30 -18 M-12 -52 L2 -18 M18 -54 L20 -44','none','stroke="#f0643f" stroke-width="5"')+r(-22,-56,18,5,'#0b1614')+r(12,-58,16,4,'#0b1614');
+ if(l==2)a=roda(-36,19)+roda(38,19)+p('M-46 -42 L-10 -46 L2 -36 L22 -48 L28 -34 L6 -18 L-22 -18Z','#c23f26')+r(-46,-50,40,8,'#1b2422','rx="4"')+p('M20 -66 L38 -20','none','stroke="#94a39a" stroke-width="6"')+r(10,-68,20,5,'#1b2422')+r(-62,-74,30,26,'#f3ead7','rx="3"');
+ if(l==3)a=p('M-104 -58 L-18 -58 L-8 -94 L38 -94 L58 -58 L98 -50 L100 -20 L-104 -20Z','#c23f26')+p('M-104 -30 L100 -30 L100 -20 L-104 -20Z','#7d2716')+p('M-4 -60 L4 -86 L34 -86 L48 -60Z','#9fc4b8')+r(-104,-64,88,8,'#7d2716')+r(90,-46,10,9,'#ffd88a')+roda(-64,21)+roda(64,21);
+ if(l==4)a=p('M-112 -106 L44 -106 L72 -66 L106 -58 L108 -20 L-112 -20Z','#8f9c94')+p('M-112 -36 L108 -36 L108 -20 L-112 -20Z','#5f6d66')+p('M20 -94 L40 -94 L58 -66 L20 -66Z','#24423e')+r(-92,-90,30,12,'#24423e')+r(-48,-90,30,12,'#24423e')+r(98,-62,18,40,'#4b5852')+r(-112,-62,116,6,'#f0643f')+roda(-66,22)+roda(62,22);
+ return g(x,y,s,a)}
+function loja(nome,cor,x){return r(x,130,330,215,'#8f7b62')+r(x+250,130,80,215,'#6f5e4a')+r(x-10,118,350,16,'#5a4a3a')+r(x+14,146,302,52,cor)+'<text x="'+(x+165)+'" y="184" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,Arial" font-weight="800" font-size="36" fill="#f3ead7">'+nome+'</text>'+r(x+24,220,110,96,'#19322f')+p('M'+(x+24)+' 220 l40 34 -8 24 34 38 h-66Z','#38605a')+r(x+160,214,64,131,'#102422')+r(x+192,214,32,131,'#2a2018')+r(x+244,220,64,60,'#19322f')+p('M'+(x+240)+' 232 l72 34 M'+(x+240)+' 268 l72 -34','none','stroke="#a5815a" stroke-width="10"')}
+function cena(q){q=q||{};var s=q.s||'casa',nt=q.noite,w='',i,ch=S?S.carro:0,n=q.n||0,ceu=nt?['#0b2424','#2a6157']:s=='mata'||s=='feira'?['#1d6a5b','#e5c27a']:s=='estrada'||s=='ponte'?['#b54a35','#f0b673']:['#1f5b54','#e58c5c'];
+ var o='<svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+ceu[0]+'"/><stop offset=".75" stop-color="'+ceu[1]+'"/></linearGradient></defs>';
+ if(s=='radio'||s=='porta'||s=='lab'){ /* interiores */
+  o+=r(0,0,800,460,s=='lab'?'#1d4a47':'#4c3a2e')+r(0,350,800,110,s=='lab'?'#12302d':'#2d2019');
+  if(s=='radio')o+=r(90,60,190,170,'#7a5638')+r(102,72,166,146,'url(#ceu)')+p('M102 218 V150 l30 -12 v20 l34 -30 v28 l40 -20 v24 l62 -14 V218Z','#173a35')+r(182,72,7,146,'#7a5638')+p('M90 60 h70 q-10 90 -60 170 h-10Z','#a8482f')+r(230,318,440,22,'#8a5f3c')+r(260,340,24,120,'#5a3c26')+r(620,340,24,120,'#5a3c26')+p('M560 200 L640 70','none','stroke="#c9cfc4" stroke-width="5"')+r(370,190,220,128,'#c23f26','rx="14"')+r(370,284,220,34,'#8d2c19','rx="10"')+c(430,248,40,'#2b1712')+[14,26].map(function(a){return c(430,248,a,'none','stroke="#8d5c43" stroke-width="4"')}).join('')+r(488,212,84,30,'#ffd88a')+r(526,212,4,30,'#c23f26')+c(508,266,11,'#f3ead7')+c(552,266,11,'#f3ead7')+[0,1,2].map(function(i){return p('M'+(660+i*26)+' '+(90-i*12)+' q'+(18+i*8)+' '+(30+i*6)+' 0 '+(60+i*24),'none','stroke="#cbe36a" stroke-width="6" stroke-linecap="round"')}).join('')+r(284,274,40,44,'#94a39a')+r(284,286,40,20,'#a8482f');
+  if(s=='porta')o+=r(270,40,240,320,'#2d2019')+r(290,58,200,302,'url(#ceu)')+gente(390,360,1.75,'#3f7f86')+p('M290 58 L196 26 L196 400 L290 360Z','#8a5f3c')+p('M274 90 L212 74 V196 L274 200Z M274 226 L212 226 V356 L274 336Z','#6b4629')+c(272,216,6,'#ffd88a')+r(590,120,120,150,'#7a5638')+r(602,132,96,126,'#c9b48c')+p('M602 258 l34 -60 24 30 16 -20 22 50Z','#3f7f86');
+  if(s=='lab')o+=[80,250,420].map(function(x){return r(x,70,120,290,'#0f2d2b','rx="16"')+r(x+10,82,100,250,'#2f7468','rx="12"')+cogu(x+60,332,1.25)}).join('')+r(570,190,190,170,'#94a39a')+r(588,206,154,78,'#0f2d2b')+p('M592 246 h30 l12 -26 16 48 14 -22 h72','none','stroke="#cbe36a" stroke-width="5"')+c(606,318,10,'#f0643f')+c(640,318,10,'#ffd88a')+gente(545,400,1.45,'#f3ead7');
+  return o+'</svg>'}
+ o+=r(0,0,800,460,'url(#ceu)')+c(nt?620:590,nt?110:215,nt?44:62,nt?'#f3ead7':'#ffd9a0')+(nt?c(606,102,8,'#d8cfb8')+c(634,122,11,'#d8cfb8'):'');
+ if(s=='estrada'){o+=p('M0 300 L70 250 H210 L250 286 L330 270 L420 228 H590 L640 280 L800 262 V340 H0Z','#7d4336')+r(0,310,800,150,'#3f3a26')+p('M330 310 H450 L700 460 H90Z','#2a302d')+p('M386 310 h8 l4 26 h-14Z M382 350 h18 l6 36 h-28Z M374 402 h34 l8 58 h-50Z','#e8c86a')+[60,150,640,740].map(function(x,i){return p('M'+x+' 340 q4 -40 -8 -62 q12 4 14 20 q2 -22 16 -30 q-6 26 -8 72Z','#1b2c22')+c(x-8,268,22,'#26412c')+c(x+22,258,26,'#1f3626')}).join('')+r(520,206,8,120,'#94a39a')+r(428,168,192,56,'#1f6b4a')+'<text x="524" y="205" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,Arial" font-weight="800" font-size="27" fill="#f3ead7">BR-153 Norte</text>'+carroD(ch,270,428,1.05);if(n)for(i=0;i<n;i++)o+=oco(560+i*90,410+i*16,.95,i);return o+'</svg>'}
+ if(s=='ponte'){o+=p('M0 262 L160 222 L380 252 L560 214 L800 254 V300 H0Z','#7d4336')+r(0,290,800,170,'#2a6b68')+p('M0 340 q60 -10 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0','none','stroke="#5fa39a" stroke-width="4"')+[80,260,440,620].map(function(x){return p('M'+x+' 370 h34 l8 90 h-50Z','#6f776f')}).join('')+r(0,346,800,34,'#94a39a')+r(0,370,800,10,'#5f6d66')+[0,1,2,3,4].map(function(i){return oco(410+i*82,348,.9,i)}).join('')+carroD(ch,190,348,.9);return o+'</svg>'}
+ o+='<g>'+predio(-10,90,170,'#2c5a52','#3f7468')+predio(110,70,230,'#2c5a52','#3f7468')+predio(520,80,250,'#2c5a52','#3f7468')+predio(640,110,180,'#2c5a52','#3f7468')+'</g>'+predio(30,110,120,'#1c433d','#2c5a52')+predio(590,90,150,'#1c433d','#2c5a52')+predio(700,120,110,'#1c433d','#2c5a52')+cogu(210,345,1.15)+cogu(268,345,.7)+r(0,328,800,132,'#1a2f29')+p('M0 392 H800 V460 H0Z','#10201d')+p('M40 424 h80 M200 424 h80 M360 424 h80 M520 424 h80 M680 424 h80','none','stroke="#c9b48c" stroke-width="5"');
+ var L={mercado:['MERCADO','#c23f26'],farmacia:['FARMÁCIA','#3f7f86'],posto:['POSTO','#c98a2b'],ferro:['FERRO-VELHO','#7a5638'],delegacia:['DELEGACIA','#26424f']}[s];
+ if(L){o+=loja(L[0],L[1],235);if(s=='posto')o+=[600,660].map(function(x){return r(x,250,42,94,'#c98a2b')+r(x+7,260,28,22,'#f3ead7')+p('M'+(x+42)+' 272 q18 6 10 50','none','stroke="#0b1614" stroke-width="5"')}).join('');if(s=='ferro')o+=carroD(3,650,346,.8)+g(655,290,.7,'<g transform="rotate(7)">'+carroD(4,0,0,1)+'</g>')}
+ else if(s=='casa'&&S)o+=casaD(S.casa,S.casa==0?420:405,346);
+ else if(s=='mata')o+=[330,430,520,610].map(function(x,i){return cogu(x,350+(i%2)*14,.8+i%3*.25)}).join('')+[300,380,470,560,650].map(function(x,i){return p('M'+x+' 392 q-4 -40 -22 -52 q24 0 24 30 q4 -36 28 -40 q-20 18 -18 62Z','#5f8f3f')+c(x+4,378,9,i%2?'#f0643f':'#ffd88a')}).join('');
+ else o+=r(330,238,170,107,'#a96b4d')+r(330,226,170,14,'#6d4635')+r(352,262,40,36,'#19322f')+r(430,262,36,83,'#2a1a14')+r(520,264,130,80,'#5e7d74')+r(536,282,34,34,'#19322f')+p('M690 345 V140 M650 160 H730','none','stroke="#2a2018" stroke-width="9"');
+ if(S&&ch&&(s=='casa'||q.ir))o+=carroD(ch,ch>2?665:640,392,.95);
+ if(S&&(s=='casa'||s=='rua'||L||s=='mata')){o+=gente(s=='casa'?210:150,s=='casa'?386:420,s=='casa'?.72:1,'#c23f26');if(S.dog)o+=cao(s=='casa'?258:215,s=='casa'?388:424,s=='casa'?.55:.75);if(s=='casa')for(i=0;i<S.ppl;i++)o+=gente(170-i*32,386,.7,['#3f7f86','#c98a2b','#7a8f58','#8d5c43','#e2c79a','#5e7d74'][i])}
+ for(i=0;i<n;i++)o+=oco(560+i*82,430-(i%2)*14,1.05,i);
+ return o+'</svg>'}
+
+/* ===== TELA ===== */
+var $=function(i){return document.getElementById(i)},ops=[],apaga=0;
+function guarda(){try{localStorage.setItem('osilencio',JSON.stringify(S));var b=+localStorage.getItem('osilencio-rec')||0;if(S.day-20>b)localStorage.setItem('osilencio-rec',S.day-20)}catch(e){}}
+function recorde(){try{return +localStorage.getItem('osilencio-rec')||0}catch(e){return 0}}
+function b(l,f,d,off,cl){ops.push(f);return '<button data-i="'+(ops.length-1)+'"'+(off?' disabled':'')+(cl?' class="'+cl+'"':'')+'>'+l+(d?'<small>'+d+'</small>':'')+'</button>'}
+function hud(){var v=S.view.t;if(v=='intro'||v=='fim'||v=='morte')return '';
+ function ba(n,x,k){return '<div class="'+k+'">'+n+' <b>'+x+'</b><div class="bar"><i style="width:'+x+'%"></i></div></div>'}
+ return '<div class="bars">'+ba('Vida',S.hp,S.hp<35?'low':'')+ba('Comida',S.fome,S.fome<30?'low':'')+ba('Água',S.sede,S.sede<30?'low':'')+ba('Barulho',S.noise*10,'risk')+'</div><div class="inv">'+[['Latas','food'],['Fresca','fresh'],['Garrafas','water'],['Remédio','med'],['Munição','ammo'],['Gasolina','fuel'],['Sucata','scrap'],['Pistas','sig']].map(function(a){return '<span>'+a[0]+' <b>'+S[a[1]]+(a[1]=='sig'?'/3':'')+'</b></span>'}).join('')+'</div>'}
+function plural(n){return n+(n==1?' dia':' dias')}
+function tela(){ops=[];var v=S.view,t='',o='',q={s:'casa'},d=S.day-20;
+ if(v.t=='intro'){q={s:'rua',n:3,noite:1};t='<h2>Quem faz barulho, morre</h2><p>A Safra Eterna ia acabar com a fome no Brasil. O fungo fazia soja e mandioca crescerem em dias, até na seca. Um ano depois, às 3h17 de uma terça-feira, ele acordou dentro das pessoas.</p><p>Quem virou Oco quase não enxerga, mas ouve tudo. Você está trancado numa quitinete em Goiânia, com três latas e duas garrafas de água.</p>'+(recorde()?'<p class="posse">Seu recorde: <b>'+plural(recorde())+'</b></p>':'');
+  o=b('Começar',function(){vai('barulho')},'',0,'go')+'<h3>Como sobreviver</h3><p>Todo dia traz uma decisão e duas ações. Coma e beba antes que as barras de comida e água esvaziem. Faça pouco barulho, porque ele atrai os Ocos à noite. Junte sucata para melhorar arma, veículo e casa, e siga as pistas do rádio.</p>'}
+ if(v.t=='ev'){var e=EV[v.id];q={s:e.s,n:e.n};t='<h2>'+e.t+'</h2><p>'+e.x+'</p>';o=e.o.map(function(a,i){var no=a[2]&&!pode(a[2]);return b(a[0],function(){escolhe(i)},no?(a[3]||'Falta: '+falta(a[2])):'',no)}).join('')}
+ if(v.t=='res'){q=v.cena;t='<h2>'+v.h+'</h2><p>'+v.x+'</p>'+(v.c.length?'<div class="chips">'+v.c.map(function(a){return '<span class="'+(a[1]?'':'bad')+'">'+a[0]+'</span>'}).join('')+'</div>':'');o=b('Continuar',function(){vai(v.prox)},'',0,'go')}
+ if(v.t=='base'){t='<h2>'+CASAS[S.casa]+'</h2><p>'+(S.msg||(S.en?'Você ainda pode fazer '+(S.en==2?'duas ações':'uma ação')+' hoje.':'Já está escurecendo. Coma, beba e tente dormir.'))+'</p><p class="posse">Arma: <b>'+ARMAS[S.arma]+'</b>. Transporte: <b>'+CARROS[S.carro]+'</b>. Barricada: <b>'+S.def+'/5</b>. Companheiros: <b>'+S.ppl+'</b>'+(S.dog?' e o <b>Caramelo</b>':'')+'.</p>';
+  o='<h3>Cuidar de você</h3><div class="duo">'+[['food','Comer uma lata','Mata a fome'],['water','Beber água','Mata a sede'],['med','Usar remédio','Recupera vida'],['fresh','Comer fresca','Enche mais, mas é arriscado']].map(function(a){return b(a[1],function(){usa(a[0])},S[a[0]]?a[2]:'Acabou',!S[a[0]])}).join('')+'</div>';
+  if(S.en)o+='<h3>Usar uma ação ('+S.en+' de 2)</h3><div class="duo">'+b('Buscar mantimentos',function(){S.view={t:'mapa'}},'Escolher um lugar')+b('Oficina',function(){S.view={t:'of'}},'Armas, veículos e casas')+b('Descansar',descansa,'Vida +12, barulho −2')+'</div>';
+  if(S.sig>0)o+='<h3>Viagem para o Norte</h3>'+b('Partir para o Jalapão',viaja,pode(VIAGEM)?'Sem volta. Leve remédio e coma antes':'Falta: '+falta(VIAGEM),!pode(VIAGEM));
+  o+=b('Dormir e passar o dia',dorme,(S.fome<=26||S.sede<=31)?'Cuidado: você vai dormir com fome ou sede':'',0,'go')+b(apaga?'Toque de novo para apagar e recomeçar':'Recomeçar do zero',function(){if(apaga){apaga=0;S=novo()}else apaga=2},'',0,'quiet')}
+ if(v.t=='mapa'){t='<h2>Para onde ir?</h2><p>Quanto mais barulho você fez, maior a chance de encontrar um Oco.</p>';o=Object.keys(LUG).map(function(k){return b(LUG[k].n,function(){explora(k)},LUG[k].d)}).join('')+b('Voltar',function(){vai('base')},'',0,'quiet')}
+ if(v.t=='of'){t='<h2>Oficina</h2><p>Você tem '+S.scrap+' de sucata. Cada serviço usa uma ação.</p>';o=OBRAS.filter(function(a){return a.se()}).map(function(a){var f=falta(a.c);return b(a.n,function(){obra(a.id)},(a.d?a.d+'. ':'')+(f?'Falta: '+f:'Custa '+a.c.scrap+' de sucata'),!!f)}).join('')+b('Voltar',function(){vai('base')},'',0,'quiet')}
+ if(v.t=='ida'){var L=LUG[S.ctx];q={s:L.s,ir:1};t='<h2>'+L.n+'</h2><p>Como você vai?</p>';o=b('A pé, em silêncio',function(){parte('pe')},'Sem barulho, carrega pouco')+(S.carro==1?b('De bicicleta',function(){parte('bike')},'Sem barulho, foge mais fácil'):'')+(S.carro>1?b('Com o veículo: '+CARROS[S.carro].toLowerCase(),function(){parte('carro')},S.fuel?'Traz mais coisa. Gasta 1 de gasolina e faz barulho':'Sem gasolina',!S.fuel):'')+b('Voltar',function(){S.view={t:'mapa'}},'',0,'quiet')}
+ if(v.t=='enc'){q={s:LUG[S.ctx].s,n:LUG[S.ctx].r>.4?3:1};t='<h2>Você não está sozinho</h2><p>Alguma coisa arrasta os pés entre você e a saída. O chapéu de fungo gira devagar, procurando som.</p>';o=b('Lutar',function(){encontro(0)},'Com: '+ARMAS[poder()].toLowerCase())+b('Fugir',function(){encontro(1)},'Você perde parte do que achou')+b('Se esconder',function(){encontro(2)},'Se der certo, leva tudo')}
+ if(v.t=='morte'||v.t=='fim'){var f=FINS[v.f];q=f?{s:v.f=='segunda'?'lab':v.f=='cura'?'rua':'estrada'}:{s:'rua',n:3,noite:1};t=(f?'<h2>'+f[0]+'</h2><p>'+f[1]+'</p><p class="posse"><b>'+f[2]+'</b>. São quatro finais.</p>':'<h2>O silêncio venceu</h2><p>'+(S.causa||'Você não resistiu.')+'</p>')+'<p class="posse">Você sobreviveu <b>'+plural(d)+'</b>, chegou a <b>'+CASAS[S.casa].toLowerCase()+'</b> e seu recorde é <b>'+plural(Math.max(d,recorde()))+'</b>.</p>';o=b('Jogar de novo',function(){S=novo()},'',0,'go')}
+ $('desenho').innerHTML=cena(q);$('dia').textContent=v.t=='intro'?'Noite Zero':'Dia '+S.day;$('onde').textContent=v.t=='intro'?'':/^v\d/.test(v.id||'')||v.t=='fim'?'Rumo ao Norte':'Goiânia';
+ $('hud').innerHTML=hud();$('txt').innerHTML=t;$('ops').innerHTML=o;guarda()}
+$('ops').addEventListener('click',function(e){var x=e.target;while(x&&x!==this&&x.tagName!='BUTTON')x=x.parentNode;if(!x||x===this||x.disabled)return;var a=S.view.t,id=S.view.id;if(apaga)apaga--;ops[+x.getAttribute('data-i')]();tela();if(S.view.t!=a||S.view.id!=id)window.scrollTo(0,0)});
+function inicia(d){var s=d&&d.S;if(!s)try{s=JSON.parse(localStorage.getItem('osilencio'))}catch(e){}S=s&&s.v==1&&s.view?s:novo();tela()}
+var H=window.claude&&window.claude.hot;
+if(H&&H.snapshot)H.snapshot(function(){return {S:S}});
+if(H&&H.ready)H.ready(inicia);else inicia(H&&H.data);
+</script>
+</body>
+</html>
